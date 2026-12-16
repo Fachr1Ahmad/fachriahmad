@@ -44,3 +44,6 @@ next-env.d.ts
 # local database and imported preview images
 /.pglite
 /public/dev-media
+
+.vercel
+.env*
