@@ -1,0 +1,25 @@
+import { profile } from '../../data/content'
+import { ArrowUpIcon } from '../ui/icons'
+
+export function Footer() {
+  return (
+    <footer className="border-t border-line">
+      <div className="container-page flex flex-col gap-4 py-8 md:flex-row md:items-center md:justify-between">
+        <p className="text-small text-muted">
+          © {new Date().getFullYear()} {profile.name} · Built with React
+        </p>
+        <a
+          href="#main"
+          onClick={(event) => {
+            event.preventDefault()
+            window.scrollTo({ top: 0 })
+            document.getElementById('main')?.focus({ preventScroll: true })
+          }}
+          className="text-link"
+        >
+          Back to top <ArrowUpIcon />
+        </a>
+      </div>
+    </footer>
+  )
+}

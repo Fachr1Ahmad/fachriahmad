@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-pt-nav bg-bg font-sans text-body text-fg antialiased;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  ::selection {
+    @apply bg-accent text-accent-ink;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-content px-page-sm md:px-page;
+  }
+
+  .section-label {
+    @apply font-mono text-label font-medium uppercase tracking-label text-muted;
+  }
+
+  /* One title style for every section: About. Projects. Experience. Contact. */
+  .section-title {
+    @apply text-h2 font-extrabold tracking-display md:text-display;
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-surface;
+  }
+
+  .badge {
+    @apply inline-flex min-h-touch items-center gap-2 rounded-full border border-line bg-surface px-4 font-mono text-label text-fg;
+  }
+
+  .btn {
+    @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-full px-6 text-small font-bold transition-colors duration-fast;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent text-accent-ink hover:bg-fg;
+  }
+
+  .btn-ghost {
+    @apply btn border border-line text-fg hover:border-muted;
+  }
+
+  .tag {
+    @apply rounded-full border border-line px-3 py-1 font-mono text-label text-muted;
+  }
+
+  .text-link {
+    @apply inline-flex min-h-touch items-center gap-2 text-small font-bold text-fg transition-colors duration-fast hover:text-accent;
+  }
+
+  /* Typographic cover for projects without a screenshot. */
+  .cover-grid {
+    background-image:
+      linear-gradient(theme('colors.line') 1px, transparent 1px),
+      linear-gradient(90deg, theme('colors.line') 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .icon-btn {
+    @apply inline-flex h-touch w-touch items-center justify-center rounded-full border border-line text-muted transition-colors duration-fast hover:border-muted hover:text-fg;
+  }
+}
