@@ -66,7 +66,19 @@ src/
 └─ lib/                     motion (durations & variants), router (small history router)
 ```
 
-## Deploying to Vercel
+## Deployment (current setup)
+
+This code lives on the **`vite-portfolio`** branch of the `Fachr1Ahmad/fachriahmad` repo. `main` in
+that repo is the live Next.js site and is unaffected. Two Vercel projects watch the same repo:
+
+| Vercel project    | Builds                   | How it is separated |
+| ----------------- | ------------------------ | ------------------- |
+| `fachriahmad`     | `main` (live Next.js)    | `ignoreCommand` in this `vercel.json` skips the build when `PORTFOLIO_TARGET` is not `vite` |
+| `fachri-portfolio` | `vite-portfolio` (production) | env `PORTFOLIO_TARGET=vite`; Ignored Build Step skips every other branch |
+
+So `git push` from this folder deploys automatically to https://fachri-portfolio-lyart.vercel.app.
+
+## Deploying to Vercel (from scratch)
 
 `vercel.json` already rewrites every path without a file extension to `index.html`, so
 `/projects/...` keeps working on refresh.
