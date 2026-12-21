@@ -18,7 +18,7 @@ export const profile = {
   links: {
     github: 'https://github.com/Fachr1Ahmad',
     linkedin: 'https://www.linkedin.com/in/fachriahmad',
-    email: '[EMAIL]',
+    email: 'fachriahmad1401@gmail.com',
     cv: '/cv/fachri-ahmad-cv.pdf',
   },
 } as const
