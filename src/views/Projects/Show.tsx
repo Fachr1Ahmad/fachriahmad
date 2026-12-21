@@ -1,112 +1,132 @@
 'use client';
 
-import { Link } from '@/lib/inertia';
-import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
-import { MaskHeading, Reveal } from '@/components/Reveal';
+import { ArrowLeft, ArrowRight, ExternalLink, Github } from 'lucide-react';
+import Image from 'next/image';
+
+import { ProjectCover } from '@/components/ProjectCover';
+import { Reveal } from '@/components/Reveal';
 import { PublicLayout } from '@/layouts/PublicLayout';
+import { Link } from '@/lib/inertia';
 import type { ProjectDetail } from '@/types';
 
-export default function ProjectsShow({ project }: { project: ProjectDetail }) {
+interface Props {
+    project: ProjectDetail;
+    next: { title: string; slug: string } | null;
+}
+
+// The body is markdown from the CMS. Writing it as "## Problem", "## Data", "## Process", "## Insight",
+// "## Impact" gives the case-study layout: each H2 renders as a numbered-step label above its text.
+export default function ProjectsShow({ project, next }: Props) {
     return (
         <PublicLayout>
-            <article className="gutter pt-28 pb-[var(--section)] md:pt-36">
-                <Link href="/projects" className="eyebrow text-mid hover:text-ink">
-                    <ArrowLeft size={16} /> All projects
+            <article aria-labelledby="case-title" className="container-page pt-section-sm">
+                <Link href="/projects" className="text-link text-muted">
+                    <ArrowLeft size={20} aria-hidden /> All projects
                 </Link>
 
-                <header className="mt-6 grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-end">
-                    <div>
-                        <p className="eyebrow text-hot">
-                            {project.category}
-                            {project.year && <span className="text-mid">· {project.year}</span>}
-                        </p>
-                        <MaskHeading as="h1" lines={[project.title]} className="caps text-h2 mt-3" />
-                        {project.subtitle && <p className="text-lead mt-4 text-mid">{project.subtitle}</p>}
+                <header className="mt-8 grid grid-cols-1 items-start gap-gutter md:grid-cols-12">
+                    <div className="md:col-span-8">
+                        <p className="section-label">Case study · {project.category}</p>
+                        <h1 id="case-title" className="section-title mt-4">
+                            {project.title}
+                            <span className="text-accent">.</span>
+                        </h1>
+                        <p className="mt-6 max-w-prose text-large text-muted">{project.subtitle ?? project.summary}</p>
                     </div>
-                    <div className="flex flex-wrap gap-3 lg:justify-end">
-                        {project.demo_url && (
-                            <a
-                                href={project.demo_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="pill bg-hot text-white"
-                            >
-                                Live demo <ArrowUpRight size={16} />
-                            </a>
-                        )}
-                        {project.github_url && (
-                            <a href={project.github_url} target="_blank" rel="noreferrer" className="pill pill-outline">
-                                <Github size={16} /> Source code
-                            </a>
+
+                    <div className="card flex flex-col gap-4 p-6 md:col-span-4">
+                        <dl className="grid grid-cols-1 gap-4">
+                            {project.year && (
+                                <div>
+                                    <dt className="section-label">Year</dt>
+                                    <dd className="mt-1">{project.year}</dd>
+                                </div>
+                            )}
+                            {project.highlight && (
+                                <div>
+                                    <dt className="section-label">Highlight</dt>
+                                    <dd className="mt-1 text-fg">{project.highlight}</dd>
+                                </div>
+                            )}
+                            {project.tech_stack.length > 0 && (
+                                <div>
+                                    <dt className="section-label">Stack</dt>
+                                    <dd className="mt-2">
+                                        <ul className="flex flex-wrap gap-2">
+                                            {project.tech_stack.map((tech) => (
+                                                <li key={tech}>
+                                                    <Link
+                                                        href={`/projects?tech=${encodeURIComponent(tech)}`}
+                                                        className="tag inline-block transition-colors duration-200 hover:border-muted hover:text-fg"
+                                                    >
+                                                        {tech}
+                                                    </Link>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </dd>
+                                </div>
+                            )}
+                        </dl>
+                        {(project.github_url || project.demo_url) && (
+                            <div className="flex flex-wrap gap-x-6">
+                                {project.github_url && (
+                                    <a
+                                        href={project.github_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-link"
+                                    >
+                                        <Github size={20} aria-hidden /> Repository
+                                    </a>
+                                )}
+                                {project.demo_url && (
+                                    <a href={project.demo_url} target="_blank" rel="noopener noreferrer" className="text-link">
+                                        <ExternalLink size={20} aria-hidden /> Live demo
+                                    </a>
+                                )}
+                            </div>
                         )}
                     </div>
                 </header>
 
-                <Reveal className="mt-10">
-                    {project.thumbnail ? (
-                        <img
-                            src={project.thumbnail.url}
-                            alt={project.thumbnail.alt || `Screenshot of ${project.title}`}
-                            className="card-hard aspect-[16/9] w-full rounded-lg object-cover object-top"
-                        />
-                    ) : (
-                        <div className="card-hard grid aspect-[16/7] place-items-center rounded-lg bg-night">
-                            <span aria-hidden className="caps text-display text-white">
-                                {project.cover_label ?? project.category}
-                            </span>
-                        </div>
-                    )}
-                </Reveal>
-
-                <div className="mt-14 grid gap-12 lg:grid-cols-[7fr_4fr] lg:gap-16">
-                    <div
-                        className="rich-text text-lead max-w-[42rem] text-mid"
-                        dangerouslySetInnerHTML={{ __html: project.body_html }}
-                    />
-
-                    <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
-                        {project.highlight && (
-                            <div className="card-hard rounded-lg bg-hot p-6 text-white [--hard:var(--color-ink)]">
-                                <p className="eyebrow text-white/80">Highlight</p>
-                                <p className="mt-2 text-[1.125rem] font-semibold">{project.highlight}</p>
-                            </div>
-                        )}
-                        <div className="card-hard rounded-lg p-6">
-                            <p className="eyebrow text-mid">Built with</p>
-                            <ul className="mt-3 flex flex-wrap gap-2">
-                                {project.tech_stack.map((tech) => (
-                                    <li key={tech}>
-                                        <Link
-                                            href={`/projects?tech=${encodeURIComponent(tech)}`}
-                                            className="inline-flex h-8 items-center rounded-full border-2 border-ink px-3 text-[0.8125rem] font-semibold hover:bg-grey"
-                                        >
-                                            {tech}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </aside>
+                <div className="card mt-12 overflow-hidden">
+                    <ProjectCover project={project} sizes="(min-width: 1200px) 1072px, 100vw" preload />
                 </div>
 
+                <div className="prose-site mt-section-sm md:mt-section" dangerouslySetInnerHTML={{ __html: project.body_html }} />
+
                 {project.gallery.length > 0 && (
-                    <section aria-labelledby="gallery-title" className="mt-20">
-                        <h2 id="gallery-title" className="caps text-h3">
+                    <section aria-labelledby="gallery-title" className="mt-section-sm md:mt-section">
+                        <h2 id="gallery-title" className="section-label">
                             Gallery
                         </h2>
-                        <ul className="mt-6 grid gap-6 sm:grid-cols-2">
+                        <ul className="mt-6 grid grid-cols-1 gap-gutter md:grid-cols-2">
                             {project.gallery.map((image) => (
-                                <li key={image.url}>
-                                    <img
+                                <Reveal as="li" key={image.url} className="card relative aspect-card overflow-hidden">
+                                    <Image
                                         src={image.url}
                                         alt={image.alt}
-                                        loading="lazy"
-                                        className="card-hard aspect-[4/3] w-full rounded-lg object-cover object-top"
+                                        fill
+                                        sizes="(min-width: 768px) 50vw, 100vw"
+                                        className="object-cover object-top"
                                     />
-                                </li>
+                                </Reveal>
                             ))}
                         </ul>
                     </section>
+                )}
+
+                {next && (
+                    <nav aria-label="Next project" className="mt-section-sm border-t border-edge pt-8 md:mt-section">
+                        <p className="section-label">Next project</p>
+                        <Link
+                            href={`/projects/${next.slug}`}
+                            className="mt-2 inline-flex min-h-touch items-center gap-4 text-title font-bold transition-colors duration-200 hover:text-accent"
+                        >
+                            {next.title} <ArrowRight size={20} aria-hidden />
+                        </Link>
+                    </nav>
                 )}
             </article>
         </PublicLayout>

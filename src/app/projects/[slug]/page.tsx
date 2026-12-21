@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { projectDetail } from '@/data/public';
+import { projectDetail, publishedProjects } from '@/data/public';
 import { Page } from '@/lib/page';
 import ProjectsShow from '@/views/Projects/Show';
 
@@ -17,12 +17,16 @@ export async function generateMetadata({ params }: PageProps<'/projects/[slug]'>
 }
 
 export default async function ProjectPage({ params }: PageProps<'/projects/[slug]'>) {
-    const project = await projectDetail((await params).slug);
+    const { slug } = await params;
+    const [project, projects] = await Promise.all([projectDetail(slug), publishedProjects()]);
     if (!project) notFound();
+
+    const index = projects.findIndex((card) => card.slug === slug);
+    const next = projects.length > 1 ? projects[(index + 1) % projects.length] : null;
 
     return (
         <Page>
-            <ProjectsShow project={project} />
+            <ProjectsShow project={project} next={next && { title: next.title, slug: next.slug }} />
         </Page>
     );
 }

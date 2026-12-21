@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { allSkills, experienceItems, featuredProjects } from '@/data/public';
+import { allSkills, featuredProjects } from '@/data/public';
 import { Page } from '@/lib/page';
 import Home from '@/views/Home';
 
@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-    const [projects, experiences, skills] = await Promise.all([featuredProjects(), experienceItems(), allSkills()]);
+    const [projects, skills] = await Promise.all([featuredProjects(), allSkills()]);
 
     return (
         <Page>
-            <Home projects={projects} experiences={experiences} skills={skills} />
+            <Home projects={projects} skills={skills} />
         </Page>
     );
 }

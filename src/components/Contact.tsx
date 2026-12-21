@@ -1,160 +1,128 @@
 'use client';
 
+import { ArrowUpRight, CircleAlert, Github, Linkedin, Loader2, Mail, Send } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from '@/lib/inertia';
-import { motion } from 'framer-motion';
-import { ArrowUpRight, CheckCircle2, Loader2 } from 'lucide-react';
-import { MaskHeading, Reveal } from './Reveal';
-import { contactLinks } from './socials';
 
-const fieldClass =
-    'w-full rounded-lg border-2 border-ink bg-paper px-5 py-4 text-ink placeholder:text-mid outline-none ring-0 transition-shadow duration-300 focus:shadow-[4px_4px_0_0_var(--color-hot)] disabled:opacity-50';
+import { contactIntro, profile } from '@/data/content';
+import { useForm } from '@/lib/inertia';
+
+import { Reveal } from './Reveal';
+import { SectionHeader } from './SectionHeader';
+
+const cards = [
+    { label: 'GitHub', handle: 'Fachr1Ahmad', href: profile.links.github, Icon: Github, external: true },
+    { label: 'LinkedIn', handle: 'in/fachriahmad', href: profile.links.linkedin, Icon: Linkedin, external: true },
+    { label: 'Email', handle: profile.links.email, href: `mailto:${profile.links.email}`, Icon: Mail, external: false },
+];
+
+type Field = 'name' | 'email' | 'body';
 
 export function Contact() {
-    const [submitted, setSubmitted] = useState(false);
+    const [sent, setSent] = useState(false);
     const form = useForm({ name: '', email: '', body: '' });
-    const { data, setData, errors, processing: loading } = form;
-    const fieldErrors = [errors.name, errors.email, errors.body].filter(Boolean);
+    const { data, setData, errors, processing } = form;
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    function submit(event: React.FormEvent) {
+        event.preventDefault();
+        setSent(false);
         form.post('/messages', {
             preserveScroll: true,
             onSuccess: () => {
                 form.reset();
-                setSubmitted(true);
-                setTimeout(() => setSubmitted(false), 5000);
+                setSent(true);
             },
         });
-    };
+    }
+
+    const fieldProps = (field: Field) => ({
+        id: `contact-${field}`,
+        name: field,
+        value: data[field],
+        onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setData(field, event.target.value),
+        required: true,
+        disabled: processing,
+        'aria-invalid': errors[field] ? true : undefined,
+        'aria-describedby': errors[field] ? `contact-${field}-error` : undefined,
+        className: 'field',
+    });
+
+    const error = (field: Field) =>
+        errors[field] && (
+            <p id={`contact-${field}-error`} className="mt-2 flex items-start gap-2 text-small font-medium text-fg">
+                <CircleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
+                {errors[field]}
+            </p>
+        );
 
     return (
-        <section id="contact" aria-labelledby="contact-title" className="gutter relative bg-paper section-y">
-            <div className="text-center">
-                <Reveal>
-                    <span className="eyebrow text-hot">
-                        <span className="size-2 rounded-full bg-hot" /> Get in touch
-                    </span>
-                </Reveal>
-                <MaskHeading
-                    id="contact-title"
-                    lines={['See You', 'in the Inbox']}
-                    className="caps mt-4 text-display"
-                />
-                <Reveal delay={0.1}>
-                    <p className="text-lead mx-auto mt-6 max-w-[30rem] text-mid">
-                        Questions, feedback or just saying hello — send a note and I'll get back to you.
-                    </p>
-                </Reveal>
-            </div>
+        <section id="contact" aria-labelledby="contact-title" className="container-page">
+            <SectionHeader id="contact-title" index="06" label="Contact" title="Contact" />
+            <Reveal>
+                <p className="mt-6 max-w-prose text-large text-muted">{contactIntro}</p>
+            </Reveal>
 
-            <div className="mx-auto mt-16 grid max-w-6xl gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
-                <Reveal>
-                    <ul className="border-t border-line">
-                        {contactLinks.map((l) => (
-                            <li key={l.label} className="border-b border-line">
+            <div className="mt-12 grid grid-cols-1 items-start gap-gutter md:grid-cols-12">
+                <Reveal className="md:col-span-5">
+                    <ul className="flex flex-col gap-4">
+                        {cards.map(({ label, handle, href, Icon, external }) => (
+                            <li key={label}>
                                 <a
-                                    href={l.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="group flex items-center gap-4 py-5"
+                                    href={href}
+                                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                                    className="card flex items-center gap-4 p-6 transition-colors duration-200 hover:border-muted"
                                 >
-                                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-grey transition-colors duration-300 group-hover:bg-hot group-hover:text-white">
-                                        <l.icon size={18} />
+                                    <span className="icon-btn">
+                                        <Icon size={20} aria-hidden />
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                        <span className="block font-semibold">{l.label}</span>
-                                        <span className="block truncate text-[0.9375rem] text-mid">{l.handle}</span>
+                                        <span className="section-label block">{label}</span>
+                                        <span className="mt-1 block truncate text-fg">{handle}</span>
                                     </span>
-                                    <ArrowUpRight
-                                        size={18}
-                                        className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                                    />
+                                    <ArrowUpRight size={20} className="shrink-0 text-muted" aria-hidden />
                                 </a>
                             </li>
                         ))}
                     </ul>
-                    <p className="mt-6 text-[0.9375rem] text-mid">Based in Central Jakarta, Indonesia.</p>
                 </Reveal>
 
-                <Reveal delay={0.1}>
-                    {submitted && (
-                        <motion.div
-                            initial={{ opacity: 0, y: -8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="card-hard mb-4 flex items-center gap-3 rounded-lg bg-ink px-5 py-4 text-paper"
-                        >
-                            <CheckCircle2 size={18} className="text-hot" />
-                            <p className="font-semibold">Message sent — thank you!</p>
-                        </motion.div>
-                    )}
-
-                    <form onSubmit={handleSubmit} className="grid gap-3 sm:grid-cols-2">
-                        <label className="sr-only" htmlFor="c-name">
-                            Your name
-                        </label>
-                        <input
-                            id="c-name"
-                            type="text"
-                            placeholder="Your name"
-                            value={data.name}
-                            onChange={(e) => setData('name', e.target.value)}
-                            aria-invalid={!!errors.name}
-                            required
-                            disabled={loading}
-                            className={fieldClass}
-                        />
-                        <label className="sr-only" htmlFor="c-email">
-                            Your email
-                        </label>
-                        <input
-                            id="c-email"
-                            type="email"
-                            placeholder="Your email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                            aria-invalid={!!errors.email}
-                            required
-                            disabled={loading}
-                            className={fieldClass}
-                        />
-                        <label className="sr-only" htmlFor="c-msg">
-                            Your message
-                        </label>
-                        <textarea
-                            id="c-msg"
-                            placeholder="Your message"
-                            rows={6}
-                            value={data.body}
-                            onChange={(e) => setData('body', e.target.value)}
-                            aria-invalid={!!errors.body}
-                            required
-                            disabled={loading}
-                            className={`${fieldClass} resize-none sm:col-span-2`}
-                        />
-                        {fieldErrors.length > 0 && (
-                            <ul
-                                role="alert"
-                                className="space-y-1 text-[0.9375rem] font-semibold text-hot sm:col-span-2"
-                            >
-                                {fieldErrors.map((error) => (
-                                    <li key={error}>{error}</li>
-                                ))}
-                            </ul>
-                        )}
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="pill h-14 bg-hot text-white hover:bg-ink hover:text-paper disabled:opacity-60 sm:col-span-2"
-                        >
-                            {loading ? (
-                                <Loader2 size={18} className="animate-spin" />
-                            ) : (
-                                <>
-                                    Send Message <ArrowUpRight size={16} />
-                                </>
-                            )}
-                        </button>
+                <Reveal className="md:col-span-7">
+                    <form onSubmit={submit} className="card flex flex-col gap-6 p-6">
+                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <div>
+                                <label htmlFor="contact-name" className="block text-small font-medium">
+                                    Name
+                                </label>
+                                <input type="text" autoComplete="name" {...fieldProps('name')} />
+                                {error('name')}
+                            </div>
+                            <div>
+                                <label htmlFor="contact-email" className="block text-small font-medium">
+                                    Email
+                                </label>
+                                <input type="email" autoComplete="email" {...fieldProps('email')} />
+                                {error('email')}
+                            </div>
+                        </div>
+                        <div>
+                            <label htmlFor="contact-body" className="block text-small font-medium">
+                                Message
+                            </label>
+                            <textarea rows={5} minLength={10} {...fieldProps('body')} className="field resize-y" />
+                            {error('body')}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-4">
+                            <button type="submit" disabled={processing} className="btn-primary">
+                                {processing ? (
+                                    <Loader2 size={20} className="animate-spin" aria-hidden />
+                                ) : (
+                                    <Send size={20} aria-hidden />
+                                )}
+                                Send message
+                            </button>
+                            <p className="text-small text-muted" role="status" aria-live="polite">
+                                {sent ? 'Message sent — thank you! I’ll reply by email.' : ''}
+                            </p>
+                        </div>
                     </form>
                 </Reveal>
             </div>

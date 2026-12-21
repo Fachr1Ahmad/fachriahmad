@@ -1,45 +1,49 @@
 'use client';
 
-import { Link } from '@/lib/inertia';
 import { ArrowLeft } from 'lucide-react';
-import { MaskHeading, Reveal } from '@/components/Reveal';
+import Image from 'next/image';
+
 import { PublicLayout } from '@/layouts/PublicLayout';
+import { Link } from '@/lib/inertia';
 import type { PostDetail } from '@/types';
+
+import { PostMeta } from './Index';
 
 export default function BlogShow({ post }: { post: PostDetail }) {
     return (
         <PublicLayout>
-            <article className="gutter pt-28 pb-[var(--section)] md:pt-36">
-                <div className="mx-auto max-w-[46rem]">
-                    <Link href="/blog" className="eyebrow text-mid hover:text-ink">
-                        <ArrowLeft size={16} /> All posts
-                    </Link>
-                    <MaskHeading as="h1" lines={[post.title]} className="caps text-h2 mt-6" />
-                    <p className="mt-4 text-[0.9375rem] text-mid tabular-nums">
-                        {post.published_at && post.date && <time dateTime={post.published_at}>{post.date}</time>}
-                        {' · '}
-                        {post.reading_minutes} min read
-                    </p>
-                </div>
+            <article aria-labelledby="post-title" className="container-page pt-section-sm">
+                <Link href="/blog" className="text-link text-muted">
+                    <ArrowLeft size={20} aria-hidden /> All posts
+                </Link>
+
+                <header className="mt-8 max-w-prose">
+                    <PostMeta post={post} />
+                    <h1 id="post-title" className="mt-4 text-heading font-extrabold tracking-display">
+                        {post.title}
+                    </h1>
+                    {post.excerpt && <p className="mt-6 text-large text-muted">{post.excerpt}</p>}
+                </header>
 
                 {post.cover && (
-                    <Reveal className="mx-auto mt-10 max-w-5xl">
-                        <img
+                    <div className="card relative mt-12 aspect-card overflow-hidden">
+                        <Image
                             src={post.cover.url}
                             alt={post.cover.alt}
-                            className="card-hard aspect-[16/9] w-full rounded-lg object-cover"
+                            fill
+                            sizes="(min-width: 1200px) 1072px, 100vw"
+                            preload
+                            fetchPriority="high"
+                            className="object-cover"
                         />
-                    </Reveal>
+                    </div>
                 )}
 
-                <div
-                    className="rich-text text-lead mx-auto mt-12 max-w-[46rem] text-mid"
-                    dangerouslySetInnerHTML={{ __html: post.body_html }}
-                />
+                <div className="prose-site mt-12" dangerouslySetInnerHTML={{ __html: post.body_html }} />
 
-                <div className="mx-auto mt-16 max-w-[46rem] border-t-[3px] border-ink pt-6">
-                    <Link href="/blog" className="pill pill-outline">
-                        <ArrowLeft size={16} aria-hidden /> More posts
+                <div className="mt-section-sm max-w-prose border-t border-edge pt-8">
+                    <Link href="/blog" className="btn-ghost">
+                        <ArrowLeft size={20} aria-hidden /> More posts
                     </Link>
                 </div>
             </article>

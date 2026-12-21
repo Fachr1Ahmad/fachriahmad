@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
     --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
     --font-display: var(--font-poppins), var(--font-archivo), ui-sans-serif, sans-serif;
@@ -15,6 +13,58 @@
     --color-hot: #e8573f;
 
     --radius-lg: 1rem;
+
+    /*
+     * Public site design system (dark, one accent). The admin keeps the tokens above.
+     * "edge" is the brief's line colour #262626; "line" was already taken by the admin palette.
+     */
+    --font-jakarta: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+    --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+    --color-bg: #0a0a0a;
+    --color-surface: #141414;
+    --color-edge: #262626;
+    --color-fg: #f5f5f5;
+    --color-muted: #a3a3a3;
+    --color-accent: #4ade80;
+    --color-accent-ink: #0a0a0a;
+
+    --text-label: 12px;
+    --text-label--line-height: 1.5;
+    --text-small: 14px;
+    --text-small--line-height: 1.5;
+    --text-body: 16px;
+    --text-body--line-height: 1.6;
+    --text-large: 20px;
+    --text-large--line-height: 1.5;
+    --text-title: 28px;
+    --text-title--line-height: 1.25;
+    --text-title--letter-spacing: -0.02em;
+    --text-heading: 40px;
+    --text-heading--line-height: 1.1;
+    --text-heading--letter-spacing: -0.03em;
+    --text-display: 72px;
+    --text-display--line-height: 1;
+    --text-display--letter-spacing: -0.03em;
+
+    --tracking-display: -0.03em;
+    --tracking-label: 0.08em;
+
+    --spacing-gutter: 24px;
+    --spacing-page-sm: 24px;
+    --spacing-page: 64px;
+    --spacing-section-sm: 80px;
+    --spacing-section: 128px;
+    --spacing-nav: 72px;
+    --spacing-sticky: 96px;
+    --spacing-touch: 44px;
+
+    --container-content: 1200px;
+    --radius-card: 16px;
+
+    --aspect-portrait: 4 / 5;
+    --aspect-map: 4 / 3;
+    --aspect-card: 16 / 10;
 }
 
 :root {
@@ -24,22 +74,11 @@
     --line: 0 0% 90%;
     --grey: 0 0% 96%;
 
-    --gutter: clamp(1.25rem, 0.25rem + 3.4vw, 4rem);
-    --section: clamp(6rem, 4rem + 6vw, 10rem);
-
     --hard: hsl(var(--ink));
 }
 
 .on-dark {
     --hard: #fff;
-}
-
-.dark {
-    --ink: 0 0% 96%;
-    --paper: 0 0% 7%;
-    --mid: 240 2% 62%;
-    --line: 0 0% 18%;
-    --grey: 0 0% 11%;
 }
 
 @layer base {
@@ -71,33 +110,9 @@
         @apply font-display font-black uppercase;
         letter-spacing: -0.02em;
     }
-    .text-display {
-        font-size: clamp(2.75rem, 1rem + 6.5vw, 6.5rem);
-        line-height: 0.95;
-    }
-    .text-h2 {
-        font-size: clamp(2.25rem, 1.1rem + 4.4vw, 5rem);
-        line-height: 0.95;
-    }
     .text-h3 {
         font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
         line-height: 1;
-    }
-    .text-lead {
-        font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-        line-height: 1.45;
-    }
-
-    .gutter {
-        padding-left: var(--gutter);
-        padding-right: var(--gutter);
-    }
-    .section-t {
-        padding-top: var(--section);
-    }
-    .section-y {
-        padding-top: var(--section);
-        padding-bottom: var(--section);
     }
 
     .pill {
@@ -293,5 +308,141 @@
 
     &::-webkit-scrollbar {
         display: none;
+    }
+}
+
+/* ---------- Public site ---------- */
+
+html:has(.site),
+body:has(.site) {
+    background: var(--color-bg);
+    color-scheme: dark;
+    scroll-padding-top: var(--spacing-nav);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:has(.site) {
+        scroll-behavior: auto;
+    }
+}
+
+@layer components {
+    .site {
+        @apply flex min-h-screen flex-col bg-bg font-jakarta text-body text-fg antialiased;
+    }
+    .site ::selection {
+        @apply bg-accent text-accent-ink;
+    }
+    .site :focus-visible {
+        @apply outline-2 outline-offset-2 outline-accent;
+    }
+
+    .container-page {
+        @apply mx-auto w-full max-w-content px-page-sm md:px-page;
+    }
+
+    .section-label {
+        @apply font-mono text-label font-medium tracking-label text-muted uppercase;
+    }
+
+    /* One title style for every section and page: About. Projects. Journey. Contact. */
+    .section-title {
+        @apply text-heading font-extrabold tracking-display md:text-display;
+    }
+
+    .card {
+        @apply rounded-card border border-edge bg-surface;
+    }
+
+    .badge {
+        @apply inline-flex min-h-touch items-center gap-2 rounded-full border border-edge bg-surface px-4 font-mono text-label text-fg;
+    }
+
+    .btn-primary {
+        @apply inline-flex min-h-touch cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-small font-bold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 bg-accent text-accent-ink hover:bg-fg;
+    }
+    .btn-ghost {
+        @apply inline-flex min-h-touch cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-small font-bold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 border border-edge text-fg hover:border-muted;
+    }
+
+    .icon-btn {
+        @apply inline-flex size-touch shrink-0 items-center justify-center rounded-full border border-edge text-muted transition-colors duration-200 hover:border-muted hover:text-fg;
+    }
+
+    .tag {
+        @apply rounded-full border border-edge px-3 py-1 font-mono text-label text-muted;
+    }
+
+    .text-link {
+        @apply inline-flex min-h-touch items-center gap-2 text-small font-bold text-fg transition-colors duration-200 hover:text-accent;
+    }
+
+    .field {
+        @apply mt-2 w-full rounded-card border border-edge bg-bg px-4 py-3 text-body text-fg transition-colors duration-200 outline-none placeholder:text-muted hover:border-muted focus:border-accent aria-invalid:border-fg;
+    }
+
+    /* Typographic cover for projects without a thumbnail. */
+    .cover-grid {
+        background-image:
+            linear-gradient(var(--color-edge) 1px, transparent 1px),
+            linear-gradient(90deg, var(--color-edge) 1px, transparent 1px);
+        background-size: 24px 24px;
+    }
+
+    /* Markdown from the CMS (case studies, blog posts). H2s read as case-study steps. */
+    .prose-site {
+        @apply max-w-prose text-body text-muted;
+    }
+    .prose-site > * + * {
+        margin-top: 1em;
+    }
+    .prose-site > :first-child {
+        @apply mt-0;
+    }
+    .prose-site h2 {
+        @apply mt-12 border-t border-edge pt-8 font-mono text-label font-medium tracking-label text-muted uppercase;
+    }
+    .prose-site h2 + * {
+        @apply mt-4 text-large text-fg;
+    }
+    .prose-site h3 {
+        @apply mt-8 text-large font-bold text-fg;
+    }
+    .prose-site strong {
+        @apply font-bold text-fg;
+    }
+    .prose-site a {
+        @apply font-bold text-fg underline decoration-accent decoration-2 underline-offset-4;
+    }
+    .prose-site ul {
+        @apply list-disc pl-6 marker:text-accent;
+    }
+    .prose-site ol {
+        @apply list-decimal pl-6;
+    }
+    .prose-site li + li {
+        @apply mt-2;
+    }
+    .prose-site blockquote {
+        @apply border-l-2 border-accent pl-4 text-fg;
+    }
+    .prose-site code {
+        @apply rounded-sm bg-surface px-1 font-mono text-small text-fg;
+    }
+    .prose-site pre {
+        @apply rounded-card border border-edge bg-surface overflow-x-auto p-4;
+    }
+    .prose-site pre code {
+        @apply bg-transparent p-0;
+    }
+    .prose-site img {
+        @apply rounded-card border border-edge bg-surface w-full;
+    }
+    .prose-site table {
+        @apply w-full text-small;
+    }
+    .prose-site th,
+    .prose-site td {
+        @apply border-b border-edge py-2 pr-3 text-left;
     }
 }

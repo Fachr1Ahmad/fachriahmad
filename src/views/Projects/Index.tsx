@@ -1,9 +1,9 @@
 'use client';
 
-import { Link } from '@/lib/inertia';
-import { ProjectCardView } from '@/components/Projects';
-import { MaskHeading, Reveal } from '@/components/Reveal';
+import { ProjectGrid } from '@/components/Projects';
+import { SectionHeader } from '@/components/SectionHeader';
 import { PublicLayout } from '@/layouts/PublicLayout';
+import { Link } from '@/lib/inertia';
 import type { ProjectCard } from '@/types';
 
 interface Filters {
@@ -26,15 +26,26 @@ function filterUrl(filters: Filters) {
     return query ? `/projects?${query}` : '/projects';
 }
 
+const same = (a: string | null, b: string) => a?.toLowerCase() === b.toLowerCase();
+
+function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
+    return (
+        <div>
+            <p className="section-label">{label}</p>
+            <nav aria-label={`Filter by ${label.toLowerCase()}`} className="mt-3 flex flex-wrap gap-2">
+                {children}
+            </nav>
+        </div>
+    );
+}
+
 function Chip({ active, href, children }: { active: boolean; href: string; children: React.ReactNode }) {
     return (
         <Link
             href={href}
             preserveScroll
             aria-current={active ? 'true' : undefined}
-            className={`inline-flex h-9 items-center rounded-full border-2 border-ink px-3.5 text-[0.875rem] font-semibold transition-colors ${
-                active ? 'bg-ink text-paper shadow-[3px_3px_0_0_var(--color-hot)]' : 'hover:bg-grey'
-            }`}
+            className={active ? 'btn-primary' : 'btn-ghost'}
         >
             {children}
         </Link>
@@ -46,58 +57,45 @@ export default function ProjectsIndex({ projects, categories, techs, filters }: 
 
     return (
         <PublicLayout>
-            <section className="gutter pt-32 pb-[var(--section)] md:pt-40">
-                <MaskHeading as="h1" lines={['All', 'Projects']} className="caps text-display" />
-                <Reveal delay={0.1}>
-                    <p className="text-lead mt-6 max-w-[34rem] text-mid">
-                        Data tools, full-stack sites and team builds — each with a short case study. Filter by category
-                        or by the tech behind it.
-                    </p>
-                </Reveal>
+            <section aria-labelledby="projects-title" className="container-page pt-section-sm">
+                <SectionHeader as="h1" id="projects-title" label="Work" title="Projects" />
+                <p className="mt-6 max-w-prose text-large text-muted">
+                    Data tools, full-stack sites and team builds — each with a short case study.
+                </p>
 
-                <div className="mt-10 space-y-5 border-t-[3px] border-ink pt-6">
-                    <div>
-                        <p className="eyebrow mb-3 text-mid">Category</p>
-                        <nav aria-label="Filter by category" className="flex flex-wrap gap-2">
-                            <Chip active={!filters.category} href={filterUrl({ ...filters, category: null })}>
-                                All
+                <div className="mt-12 flex flex-col gap-6 border-t border-edge pt-8">
+                    <FilterRow label="Category">
+                        <Chip active={!filters.category} href={filterUrl({ ...filters, category: null })}>
+                            All
+                        </Chip>
+                        {categories.map((category) => (
+                            <Chip
+                                key={category}
+                                active={same(filters.category, category)}
+                                href={filterUrl({ ...filters, category })}
+                            >
+                                {category}
                             </Chip>
-                            {categories.map((category) => (
-                                <Chip
-                                    key={category}
-                                    active={filters.category?.toLowerCase() === category.toLowerCase()}
-                                    href={filterUrl({ ...filters, category })}
-                                >
-                                    {category}
-                                </Chip>
-                            ))}
-                        </nav>
-                    </div>
-                    <div>
-                        <p className="eyebrow mb-3 text-mid">Tech stack</p>
-                        <nav aria-label="Filter by tech stack" className="flex flex-wrap gap-2">
-                            <Chip active={!filters.tech} href={filterUrl({ ...filters, tech: null })}>
-                                Any
+                        ))}
+                    </FilterRow>
+                    <FilterRow label="Tech stack">
+                        <Chip active={!filters.tech} href={filterUrl({ ...filters, tech: null })}>
+                            Any
+                        </Chip>
+                        {techs.map((tech) => (
+                            <Chip key={tech} active={same(filters.tech, tech)} href={filterUrl({ ...filters, tech })}>
+                                {tech}
                             </Chip>
-                            {techs.map((tech) => (
-                                <Chip
-                                    key={tech}
-                                    active={filters.tech?.toLowerCase() === tech.toLowerCase()}
-                                    href={filterUrl({ ...filters, tech })}
-                                >
-                                    {tech}
-                                </Chip>
-                            ))}
-                        </nav>
-                    </div>
+                        ))}
+                    </FilterRow>
                 </div>
 
-                <p className="mt-10 text-[0.9375rem] text-mid" aria-live="polite">
+                <p className="mt-12 text-small text-muted" aria-live="polite">
                     {projects.length} {projects.length === 1 ? 'project' : 'projects'}
                     {filtered && (
                         <>
                             {' · '}
-                            <Link href="/projects" preserveScroll className="font-semibold text-ink underline">
+                            <Link href="/projects" preserveScroll className="font-bold text-fg underline">
                                 Clear filters
                             </Link>
                         </>
@@ -105,17 +103,11 @@ export default function ProjectsIndex({ projects, categories, techs, filters }: 
                 </p>
 
                 {projects.length > 0 ? (
-                    <ul className="mt-6 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-                        {projects.map((project, i) => (
-                            <li key={project.slug}>
-                                <ProjectCardView project={project} index={i} />
-                            </li>
-                        ))}
-                    </ul>
+                    <ProjectGrid projects={projects} animateKey={filterUrl(filters)} heading="h2" />
                 ) : (
-                    <div className="card-hard mt-6 rounded-lg p-8">
-                        <p className="caps text-h3">Nothing here yet</p>
-                        <p className="mt-2 text-mid">No project matches these filters.</p>
+                    <div className="card mt-8 p-6">
+                        <p className="text-large font-bold">Nothing here yet</p>
+                        <p className="mt-2 text-muted">No project matches these filters.</p>
                     </div>
                 )}
             </section>

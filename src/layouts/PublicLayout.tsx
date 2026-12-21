@@ -1,21 +1,33 @@
 'use client';
 
+import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import type { ReactNode } from 'react';
+
 import { Footer } from '@/components/Footer';
 import { Navigation } from '@/components/Navigation';
 
-export function PublicLayout({ children, overHero = false }: { children: ReactNode; overHero?: boolean }) {
+export function PublicLayout({ children }: { children: ReactNode }) {
     return (
-        <div className="min-h-screen">
-            <a
-                href="#main"
-                className="sr-only z-[60] rounded-full bg-hot px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-            >
-                Skip to content
-            </a>
-            <Navigation overHero={overHero} />
-            <main id="main">{children}</main>
-            <Footer />
-        </div>
+        <LazyMotion features={domAnimation} strict>
+            <MotionConfig reducedMotion="user">
+                <div className="site">
+                    <a
+                        href="#main"
+                        className="btn-primary sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60]"
+                    >
+                        Skip to content
+                    </a>
+                    <Navigation />
+                    <main
+                        id="main"
+                        tabIndex={-1}
+                        className="flex flex-1 flex-col gap-section-sm pb-section-sm outline-none md:gap-section md:pb-section"
+                    >
+                        {children}
+                    </main>
+                    <Footer />
+                </div>
+            </MotionConfig>
+        </LazyMotion>
     );
 }
