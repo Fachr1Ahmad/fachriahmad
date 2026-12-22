@@ -1,6 +1,7 @@
 'use client';
 
 import { m } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 
 import { Link } from '@/lib/inertia';
@@ -8,11 +9,11 @@ import { duration, ease } from '@/lib/motion';
 import type { ProjectCard as Project } from '@/types';
 
 import { ProjectCard } from './ProjectCard';
-import { SectionHeader } from './SectionHeader';
+import { Section } from './Section';
 
 const ALL = 'All';
 
-/** Home page section: the featured projects, filterable by category without leaving the page. */
+/** Home page "Selected work": the featured projects, filterable by category without leaving the page. */
 export function Projects({ projects }: { projects: Project[] }) {
     const [filter, setFilter] = useState(ALL);
     const categories = [ALL, ...new Set(projects.map((project) => project.category))];
@@ -21,21 +22,19 @@ export function Projects({ projects }: { projects: Project[] }) {
         category === ALL ? projects.length : projects.filter((project) => project.category === category).length;
 
     return (
-        <section id="projects" aria-labelledby="projects-title" className="container-page">
-            <SectionHeader id="projects-title" index="03" label="Projects" title="Projects" />
-
+        <Section section="work" tone="alt">
             {categories.length > 2 && (
-                <div role="group" aria-label="Filter projects by category" className="mt-8 flex flex-wrap gap-2">
+                <div role="group" aria-label="Filter projects by category" className="mb-12 flex flex-wrap gap-3">
                     {categories.map((category) => (
                         <button
                             key={category}
                             type="button"
                             aria-pressed={filter === category}
                             onClick={() => setFilter(category)}
-                            className={filter === category ? 'btn-primary' : 'btn-ghost'}
+                            className="btn-ghost"
                         >
                             {category}
-                            <span className="font-mono text-label">{count(category)}</span>
+                            <span className="opacity-70">{count(category)}</span>
                         </button>
                     ))}
                 </div>
@@ -44,30 +43,35 @@ export function Projects({ projects }: { projects: Project[] }) {
                 Showing {shown.length} projects
             </p>
 
-            <ProjectGrid projects={shown} animateKey={filter} />
+            <ProjectGrid projects={shown} />
 
             <Link href="/projects" className="btn-ghost mt-12">
-                All projects
+                All projects <ArrowRight size={16} aria-hidden />
             </Link>
-        </section>
+        </Section>
     );
 }
 
-type GridProps = { projects: Project[]; animateKey?: string; heading?: 'h2' | 'h3' };
+type GridProps = { projects: Project[]; heading?: 'h2' | 'h3' };
 
-export function ProjectGrid({ projects, animateKey = '', heading }: GridProps) {
+/** Two columns; with an odd count the last card spans both, so the grid never leaves an empty slot. */
+export function ProjectGrid({ projects, heading }: GridProps) {
     return (
-        <ul className="mt-8 grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
-            {projects.map((project) => (
-                <m.li
-                    key={`${animateKey}-${project.slug}`}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: duration.base, ease }}
-                >
-                    <ProjectCard project={project} heading={heading} />
-                </m.li>
-            ))}
+        <ul className="grid grid-cols-1 items-stretch gap-gutter md:grid-cols-2">
+            {projects.map((project, i) => {
+                const wide = projects.length % 2 === 1 && i === projects.length - 1;
+                return (
+                    <m.li
+                        key={project.slug}
+                        className={wide ? 'md:col-span-2' : undefined}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: duration.base, ease }}
+                    >
+                        <ProjectCard project={project} heading={heading} wide={wide} />
+                    </m.li>
+                );
+            })}
         </ul>
     );
 }

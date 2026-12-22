@@ -8,7 +8,7 @@ type Props = {
     preload?: boolean;
 };
 
-/** The project's thumbnail at 16:10, or a typographic cover when it has none. */
+/** The project's thumbnail at 16:10 in grayscale (colour on hover), or a typographic cover when it has none. */
 export function ProjectCover({ project, sizes, preload = false }: Props) {
     if (project.thumbnail) {
         return (
@@ -20,17 +20,19 @@ export function ProjectCover({ project, sizes, preload = false }: Props) {
                     sizes={sizes}
                     preload={preload}
                     fetchPriority={preload ? 'high' : 'auto'}
-                    className="object-cover object-top"
+                    className="media-mono object-cover object-top"
                 />
             </div>
         );
     }
 
+    // Decorative ghost word, drawn as CSS content so it is not read or contrast-checked as text.
     return (
-        <div aria-hidden className="cover-grid flex aspect-card w-full items-end bg-surface p-6">
-            <span className="font-mono text-heading font-medium text-muted">
-                {project.cover_label ?? project.title.split(' ')[0]}
-            </span>
+        <div aria-hidden className="grid aspect-card w-full place-items-center overflow-hidden bg-surface px-6">
+            <span
+                data-ghost={project.cover_label ?? project.title.split(' ')[0]}
+                className="ghost-word text-display-sm tracking-display uppercase"
+            />
         </div>
     );
 }

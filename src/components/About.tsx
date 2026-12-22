@@ -2,63 +2,68 @@ import Image from 'next/image';
 
 import { about } from '@/data/content';
 
+import { Emphasis } from './Emphasis';
 import { Reveal } from './Reveal';
-import { SectionHeader } from './SectionHeader';
+import { Section } from './Section';
 
-// `lead`: the section opens the page (on /about), so it paints without the fade and the photo is preloaded.
-export function About({ lead = false }: { lead?: boolean }) {
-    const Wrap = lead ? 'div' : Reveal;
-
+export function About() {
     return (
-        <section id="about" aria-labelledby="about-title" className="container-page">
-            <SectionHeader id="about-title" index="01" label="About" title="About" still={lead} />
-
-            <div className="mt-12 grid grid-cols-1 items-start gap-gutter md:grid-cols-12">
-                <Wrap className="max-w-xs md:col-span-5 md:max-w-none lg:col-span-4">
-                    <Image
-                        src={about.photo.src}
-                        width={about.photo.width}
-                        height={about.photo.height}
-                        alt={about.photo.alt}
-                        sizes="(min-width: 1024px) 360px, (min-width: 768px) 40vw, 320px"
-                        preload={lead}
-                        fetchPriority={lead ? 'high' : 'auto'}
-                        className="card aspect-portrait w-full object-cover"
-                    />
-                </Wrap>
-
-                <Wrap className="md:col-span-7 lg:col-start-6">
-                    <div className="flex max-w-prose flex-col gap-4">
-                        {about.bio.map((paragraph) => (
-                            <p key={paragraph} className="text-muted">
-                                <Lead text={paragraph} />
-                            </p>
-                        ))}
-                    </div>
-
-                    <dl className="mt-8 grid grid-cols-1 gap-x-gutter gap-y-4 border-t border-edge pt-8 md:grid-cols-2">
-                        {about.facts.map((fact) => (
-                            <div key={fact.label}>
-                                <dt className="section-label">{fact.label}</dt>
-                                <dd className="mt-1 text-fg">{fact.value}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                </Wrap>
-            </div>
-        </section>
+        <Section section="about">
+            <AboutBody />
+        </Section>
     );
 }
 
-// The opening sentence of each paragraph is the keyword line, so it gets full contrast.
-function Lead({ text }: { text: string }) {
-    const end = text.indexOf('. ') + 1;
-    if (end === 0) return <span className="text-fg">{text}</span>;
-
+/**
+ * Photo + bio; also opens the /about page. There it is `lead`: above the fold, so it renders without the
+ * scroll fade and preloads the photo (a fade would delay the largest paint).
+ */
+export function AboutBody({ lead = false }: { lead?: boolean }) {
+    const { photo } = about;
+    const Wrap = lead ? 'div' : Reveal;
     return (
-        <>
-            <strong className="font-bold text-fg">{text.slice(0, end)}</strong>
-            {text.slice(end)}
-        </>
+        <div className="grid grid-cols-1 items-start gap-gutter md:grid-cols-12">
+            <Wrap className="md:col-span-5">
+                <figure className="group relative overflow-hidden rounded-card border border-edge">
+                    <Image
+                        src={photo.src}
+                        width={photo.width}
+                        height={photo.height}
+                        alt={photo.alt}
+                        sizes="(min-width: 768px) 438px, 100vw"
+                        preload={lead}
+                        className="media-mono aspect-portrait w-full object-cover"
+                    />
+                    <figcaption className="absolute right-4 bottom-4 left-4 flex">
+                        <span className="rounded-full bg-bg/90 px-4 py-2 font-mono text-label tracking-wide text-fg uppercase backdrop-blur">
+                            {about.caption}
+                        </span>
+                    </figcaption>
+                </figure>
+            </Wrap>
+
+            <Wrap className="md:col-span-7 md:pl-12">
+                <div className="space-y-6 text-large text-muted">
+                    {about.bio.map((paragraph) => (
+                        <p key={paragraph}>
+                            <Emphasis text={paragraph} />
+                        </p>
+                    ))}
+                </div>
+
+                <blockquote className="mt-12 border-l-2 border-fg pl-6 text-title font-bold text-fg">
+                    “{about.quote}”
+                </blockquote>
+
+                <dl className="mt-12 grid grid-cols-1 gap-6 border-t border-edge pt-8 md:grid-cols-3">
+                    {about.facts.map((fact) => (
+                        <div key={fact.label}>
+                            <dt className="section-label">{fact.label}</dt>
+                            <dd className="mt-2 text-body text-fg">{fact.value}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </Wrap>
+        </div>
     );
 }

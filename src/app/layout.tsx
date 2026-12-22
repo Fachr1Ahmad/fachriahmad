@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
-import { Archivo, JetBrains_Mono, Plus_Jakarta_Sans, Poppins } from 'next/font/google';
+import { Archivo, DM_Sans, JetBrains_Mono, Poppins } from 'next/font/google';
 
 import { APP_NAME } from '@/lib/app';
 
 import './globals.css';
 
-// Public site fonts.
-const jakarta = Plus_Jakarta_Sans({
+// Public site fonts, self-hosted by next/font so they always load (the old site fell back to Arial).
+const dmSans = DM_Sans({
     subsets: ['latin'],
-    weight: ['400', '500', '700', '800'],
-    variable: '--font-plus-jakarta',
+    weight: ['400', '500', '700', '900'],
+    style: ['normal', 'italic'],
+    variable: '--font-dm-sans',
 });
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains' });
 
@@ -33,9 +34,20 @@ export const metadata: Metadata = {
     icons: { icon: '/favicon.png' },
 };
 
+// Applies the saved light/dark choice before first paint, so the page never flashes the wrong theme.
+const themeScript = `try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
     return (
-        <html lang="en" className={`${jakarta.variable} ${jetbrains.variable} ${archivo.variable} ${poppins.variable}`}>
+        <html
+            lang="en"
+            data-theme="dark"
+            suppressHydrationWarning
+            className={`${dmSans.variable} ${jetbrains.variable} ${archivo.variable} ${poppins.variable}`}
+        >
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+            </head>
             <body className="antialiased">{children}</body>
         </html>
     );

@@ -1,107 +1,148 @@
 'use client';
 
 import { AnimatePresence, m } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { navLinks, profile } from '@/data/content';
 import { Link } from '@/lib/inertia';
-import { duration, ease } from '@/lib/motion';
+import { duration, fadeUp, stagger } from '@/lib/motion';
+import { useTheme } from '@/lib/theme';
 
 export function Navigation() {
     const [open, setOpen] = useState(false);
+    const { theme, toggle } = useTheme();
+    const menuButton = useRef<HTMLButtonElement>(null);
     const pathname = usePathname();
 
-    // Close the mobile menu after any navigation.
+    // Close the menu after any navigation.
     useEffect(() => setOpen(false), [pathname]);
 
-    useEffect(() => {
-        if (!open) return;
-        const close = () => setOpen(false);
-        const onKey = (event: KeyboardEvent) => event.key === 'Escape' && close();
-        const desktop = window.matchMedia('(min-width: 768px)');
-        window.addEventListener('keydown', onKey);
-        desktop.addEventListener('change', close);
-        return () => {
-            window.removeEventListener('keydown', onKey);
-            desktop.removeEventListener('change', close);
-        };
-    }, [open]);
+    function close() {
+        setOpen(false);
+        menuButton.current?.focus();
+    }
 
     return (
-        <header className="sticky top-0 z-50 border-b border-edge bg-bg/80 backdrop-blur-md">
-            <nav aria-label="Primary" className="container-page flex h-nav items-center justify-between">
-                <Link href="/" className="inline-flex min-h-touch items-center text-large font-extrabold tracking-display">
-                    {profile.name}
-                    <span className="text-accent">.</span>
-                </Link>
+        <>
+            <header className="fixed inset-x-0 top-0 z-40">
+                <nav aria-label="Primary" className="container-page flex items-center justify-between py-6">
+                    <Link
+                        href="/"
+                        className="icon-btn font-mono text-label font-medium tracking-wide text-fg uppercase"
+                    >
+                        F.A<span className="sr-only"> — {profile.name}, home</span>
+                    </Link>
+                    <div className="flex items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={toggle}
+                            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                            className="icon-btn text-fg"
+                        >
+                            {theme === 'dark' ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
+                        </button>
+                        <button
+                            ref={menuButton}
+                            type="button"
+                            onClick={() => setOpen(true)}
+                            aria-label="Open menu"
+                            aria-expanded={open}
+                            aria-controls="site-menu"
+                            className="inline-flex size-14 items-center justify-center rounded-full bg-invert text-invert-fg transition-transform duration-300 hover:scale-105 motion-reduce:hover:scale-100"
+                        >
+                            <Menu size={22} aria-hidden />
+                        </button>
+                    </div>
+                </nav>
+            </header>
+            <AnimatePresence>{open && <MenuOverlay onClose={close} />}</AnimatePresence>
+        </>
+    );
+}
 
-                <ul className="hidden items-center gap-8 md:flex">
+function MenuOverlay({ onClose }: { onClose: () => void }) {
+    const dialog = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        document.body.style.overflow = 'hidden';
+        dialog.current?.querySelector<HTMLElement>('a, button')?.focus();
+        return () => {
+            document.body.style.overflow = '';
+        };
+    }, []);
+
+    // Escape closes; Tab stays inside the menu while it is open.
+    function onKeyDown(event: KeyboardEvent) {
+        if (event.key === 'Escape') return onClose();
+        if (event.key !== 'Tab' || !dialog.current) return;
+        const focusable = dialog.current.querySelectorAll<HTMLElement>('a, button');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
+
+    return (
+        <m.div
+            id="site-menu"
+            ref={dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            onKeyDown={onKeyDown}
+            className="site fixed inset-0 z-50 overflow-y-auto"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: duration.base }}
+        >
+            <div className="container-page flex min-h-full flex-col py-6">
+                <div className="flex items-center justify-between">
+                    <p className="section-label">Menu</p>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close menu"
+                        className="inline-flex size-14 items-center justify-center rounded-full bg-invert text-invert-fg"
+                    >
+                        <X size={22} aria-hidden />
+                    </button>
+                </div>
+
+                <m.ul className="mt-section-sm flex flex-col" variants={stagger} initial="hidden" animate="show">
                     {navLinks.map((link) => (
-                        <li key={link.href}>
+                        <m.li key={link.href} variants={fadeUp} className="border-b border-edge">
                             <Link
                                 href={link.href}
-                                className="inline-flex min-h-touch items-center text-small font-medium text-muted transition-colors duration-200 hover:text-fg"
+                                onClick={onClose}
+                                className="flex items-baseline gap-6 py-4 text-heading font-black tracking-display text-muted uppercase transition-colors duration-300 hover:text-fg md:text-display-sm"
                             >
+                                <span className="w-6 font-mono text-label font-normal tracking-label text-dim">
+                                    {link.number ?? '—'}
+                                </span>
                                 {link.label}
                             </Link>
-                        </li>
+                        </m.li>
                     ))}
-                    {profile.links.cv && (
-                        <li>
-                            <a href={profile.links.cv} download className="btn-primary">
-                                Download CV
-                            </a>
-                        </li>
-                    )}
-                </ul>
+                </m.ul>
 
-                <button
-                    type="button"
-                    className="icon-btn md:hidden"
-                    aria-expanded={open}
-                    aria-controls="mobile-menu"
-                    aria-label={open ? 'Close menu' : 'Open menu'}
-                    onClick={() => setOpen((value) => !value)}
-                >
-                    {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
-                </button>
-            </nav>
-
-            <AnimatePresence>
-                {open && (
-                    <m.div
-                        id="mobile-menu"
-                        className="border-t border-edge md:hidden"
-                        initial={{ opacity: 0, y: -8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: duration.fast, ease }}
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-6 pt-section-sm">
+                    <p className="section-label">{profile.location}</p>
+                    <a
+                        href={`mailto:${profile.links.email}`}
+                        className="inline-flex min-h-touch items-center font-mono text-small text-muted hover:text-fg"
                     >
-                        <ul className="container-page flex flex-col gap-2 py-6">
-                            {navLinks.map((link) => (
-                                <li key={link.href}>
-                                    <Link
-                                        href={link.href}
-                                        onClick={() => setOpen(false)}
-                                        className="flex min-h-touch items-center text-large font-bold"
-                                    >
-                                        {link.label}
-                                    </Link>
-                                </li>
-                            ))}
-                            {profile.links.cv && (
-                                <li className="pt-4">
-                                    <a href={profile.links.cv} download className="btn-primary w-full">
-                                        Download CV
-                                    </a>
-                                </li>
-                            )}
-                        </ul>
-                    </m.div>
-                )}
-            </AnimatePresence>
-        </header>
+                        {profile.links.email}
+                    </a>
+                </div>
+            </div>
+        </m.div>
     );
 }

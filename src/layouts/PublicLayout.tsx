@@ -13,16 +13,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 <div className="site">
                     <a
                         href="#main"
-                        className="btn-primary sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60]"
+                        className="btn-primary sr-only focus:not-sr-only focus:fixed focus:top-6 focus:left-6 focus:z-[60]"
                     >
                         Skip to content
                     </a>
                     <Navigation />
-                    <main
-                        id="main"
-                        tabIndex={-1}
-                        className="flex flex-1 flex-col gap-section-sm pb-section-sm outline-none md:gap-section md:pb-section"
-                    >
+                    <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
                         {children}
                     </main>
                     <Footer />

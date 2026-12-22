@@ -33,8 +33,8 @@ export default function Home({ projects, skills }: Props) {
             <Stats />
             <About />
             <Journey />
-            <Projects projects={projects} />
             <Skills skills={skills} />
+            <Projects projects={projects} />
             <Awards />
             <Contact />
         </PublicLayout>

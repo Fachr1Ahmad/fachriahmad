@@ -15,56 +15,70 @@
     --radius-lg: 1rem;
 
     /*
-     * Public site design system (dark, one accent). The admin keeps the tokens above.
-     * "edge" is the brief's line colour #262626; "line" was already taken by the admin palette.
+     * Public site design system: editorial, dark monochrome. The admin keeps the tokens above.
+     * Colours point at --site-* variables (defined below) so the light/dark toggle only swaps variables.
+     * "edge" is the line colour; "line" was already taken by the admin palette.
      */
-    --font-jakarta: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+    --font-site: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-    --color-bg: #0a0a0a;
-    --color-surface: #141414;
-    --color-edge: #262626;
-    --color-fg: #f5f5f5;
-    --color-muted: #a3a3a3;
-    --color-accent: #4ade80;
-    --color-accent-ink: #0a0a0a;
+    --color-bg: var(--site-bg);
+    --color-bg-alt: var(--site-bg-alt);
+    --color-surface: var(--site-surface);
+    --color-edge: var(--site-edge);
+    --color-edge-strong: var(--site-edge-strong);
+    --color-fg: var(--site-fg);
+    --color-muted: var(--site-muted);
+    --color-dim: var(--site-dim);
+    --color-ghost: var(--site-ghost);
+    --color-hero-name: var(--site-hero-name);
+    --color-invert: var(--site-invert);
+    --color-invert-fg: var(--site-invert-fg);
+    /* The only accent: grant amounts and status badges. */
+    --color-accent: #34d399;
+    --color-accent-bg: rgb(6 78 59 / 0.3);
+    --color-accent-edge: #065f46;
 
+    /* The only type sizes on the public site: 12 / 14 / 16 / 20 / 28 / 40 / 96 (56 for titles on mobile). */
     --text-label: 12px;
     --text-label--line-height: 1.5;
     --text-small: 14px;
-    --text-small--line-height: 1.5;
+    --text-small--line-height: 1.6;
     --text-body: 16px;
     --text-body--line-height: 1.6;
     --text-large: 20px;
     --text-large--line-height: 1.5;
     --text-title: 28px;
-    --text-title--line-height: 1.25;
-    --text-title--letter-spacing: -0.02em;
+    --text-title--line-height: 1.2;
     --text-heading: 40px;
-    --text-heading--line-height: 1.1;
-    --text-heading--letter-spacing: -0.03em;
-    --text-display: 72px;
-    --text-display--line-height: 1;
-    --text-display--letter-spacing: -0.03em;
+    --text-heading--line-height: 1.05;
+    --text-display-sm: 56px;
+    --text-display-sm--line-height: 0.85;
+    --text-display: 96px;
+    --text-display--line-height: 0.85;
+    /* Decorative only (aria-hidden): the giant name behind the hero photo. */
+    --text-backdrop: clamp(120px, 22vw, 320px);
+    --text-backdrop--line-height: 0.85;
 
-    --tracking-display: -0.03em;
-    --tracking-label: 0.08em;
+    --tracking-display: -0.05em;
+    --tracking-tight: -0.02em;
+    --tracking-label: 0.2em;
+    --tracking-wide: 0.08em;
 
     --spacing-gutter: 24px;
     --spacing-page-sm: 24px;
     --spacing-page: 64px;
     --spacing-section-sm: 80px;
     --spacing-section: 128px;
-    --spacing-nav: 72px;
-    --spacing-sticky: 96px;
     --spacing-touch: 44px;
 
     --container-content: 1200px;
     --radius-card: 16px;
 
     --aspect-portrait: 4 / 5;
-    --aspect-map: 4 / 3;
     --aspect-card: 16 / 10;
+
+    --animate-drift: drift 60s linear infinite;
 }
 
 :root {
@@ -313,11 +327,61 @@
 
 /* ---------- Public site ---------- */
 
+:root,
+[data-theme='dark'] {
+    --site-bg: #0d0d0d;
+    --site-bg-alt: #080808;
+    --site-surface: #18181b;
+    --site-edge: #27272a;
+    --site-edge-strong: #2e2e2e;
+    --site-fg: #ffffff;
+    --site-muted: #a1a1aa;
+    /* #71717a is only 4.0:1 on #0d0d0d, below WCAG AA for 12px labels; this is the nearest grey that passes. */
+    --site-dim: #7e7e87;
+    --site-ghost: #27272a;
+    --site-hero-name: #18181b;
+    --site-invert: #ffffff;
+    --site-invert-fg: #0d0d0d;
+    --site-grid: rgb(255 255 255 / 0.03);
+}
+
+[data-theme='light'] {
+    --site-bg: #f4f4f5;
+    --site-bg-alt: #ececee;
+    --site-surface: #ffffff;
+    --site-edge: #d4d4d8;
+    --site-edge-strong: #c4c4ca;
+    --site-fg: #0d0d0d;
+    --site-muted: #484850;
+    --site-dim: #64646e;
+    --site-ghost: #d4d4d8;
+    --site-hero-name: #e4e4e7;
+    --site-invert: #0d0d0d;
+    --site-invert-fg: #ffffff;
+    --site-grid: rgb(0 0 0 / 0.04);
+}
+
+@keyframes drift {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
 html:has(.site),
 body:has(.site) {
     background: var(--color-bg);
+    scroll-padding-top: 96px;
+}
+
+html[data-theme='dark']:has(.site) {
     color-scheme: dark;
-    scroll-padding-top: var(--spacing-nav);
+}
+
+html[data-theme='light']:has(.site) {
+    color-scheme: light;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -328,68 +392,101 @@ body:has(.site) {
 
 @layer components {
     .site {
-        @apply flex min-h-screen flex-col bg-bg font-jakarta text-body text-fg antialiased;
+        @apply flex min-h-screen flex-col bg-bg font-site text-body text-fg antialiased;
+        /* 1px grid every 64px across the whole page */
+        background-image:
+            linear-gradient(var(--site-grid) 1px, transparent 1px),
+            linear-gradient(90deg, var(--site-grid) 1px, transparent 1px);
+        background-size: 64px 64px;
+        background-attachment: fixed;
     }
     .site ::selection {
-        @apply bg-accent text-accent-ink;
+        @apply bg-fg text-bg;
     }
     .site :focus-visible {
-        @apply outline-2 outline-offset-2 outline-accent;
+        @apply outline-2 outline-offset-3 outline-fg;
     }
 
     .container-page {
-        @apply mx-auto w-full max-w-content px-page-sm md:px-page;
+        @apply mx-auto w-full px-page-sm md:px-page;
+        /* 1200px of content plus the side padding */
+        max-width: calc(var(--container-content) + 2 * var(--spacing-page-sm));
+    }
+    @media (min-width: 768px) {
+        .container-page {
+            max-width: calc(var(--container-content) + 2 * var(--spacing-page));
+        }
+    }
+
+    .section {
+        @apply py-section-sm md:py-section;
     }
 
     .section-label {
-        @apply font-mono text-label font-medium tracking-label text-muted uppercase;
+        @apply font-mono text-label tracking-label text-dim uppercase;
     }
 
-    /* One title style for every section and page: About. Projects. Journey. Contact. */
+    /* One title style for every section and page: giant, uppercase, second word ghosted. */
     .section-title {
-        @apply text-heading font-extrabold tracking-display md:text-display;
+        @apply text-display-sm font-black tracking-display uppercase md:text-display;
+    }
+
+    /* The ghost word is drawn as CSS content: it is deliberately low-contrast decoration,
+       and the heading is read from an sr-only copy of the whole title. */
+    .ghost-word::after {
+        @apply font-black text-ghost italic;
+        content: attr(data-ghost);
+    }
+
+    .rule {
+        @apply h-[2px] w-20 bg-fg;
     }
 
     .card {
-        @apply rounded-card border border-edge bg-surface;
-    }
-
-    .badge {
-        @apply inline-flex min-h-touch items-center gap-2 rounded-full border border-edge bg-surface px-4 font-mono text-label text-fg;
-    }
-
-    .btn-primary {
-        @apply inline-flex min-h-touch cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-small font-bold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 bg-accent text-accent-ink hover:bg-fg;
-    }
-    .btn-ghost {
-        @apply inline-flex min-h-touch cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-small font-bold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 border border-edge text-fg hover:border-muted;
-    }
-
-    .icon-btn {
-        @apply inline-flex size-touch shrink-0 items-center justify-center rounded-full border border-edge text-muted transition-colors duration-200 hover:border-muted hover:text-fg;
+        @apply rounded-card border border-edge bg-surface/50;
     }
 
     .tag {
-        @apply rounded-full border border-edge px-3 py-1 font-mono text-label text-muted;
+        @apply inline-flex items-center rounded-full border border-edge px-3 py-1.5 font-mono text-label tracking-wide text-muted uppercase;
+    }
+
+    .badge-accent {
+        @apply inline-flex items-center rounded-full border border-accent-edge bg-accent-bg px-3 py-1.5 font-mono text-label tracking-wide text-accent uppercase;
+    }
+
+    .btn-primary {
+        @apply inline-flex min-h-14 cursor-pointer items-center justify-center gap-3 rounded-full bg-invert px-8 text-small font-bold tracking-wide text-invert-fg uppercase transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:hover:scale-100;
+    }
+    .btn-ghost {
+        @apply inline-flex min-h-touch cursor-pointer items-center justify-center gap-2 rounded-full border border-edge px-5 font-mono text-label tracking-label text-muted uppercase transition-colors duration-300 hover:border-fg hover:text-fg;
+    }
+    .btn-ghost[aria-pressed='true'],
+    .btn-ghost[aria-current] {
+        @apply border-fg bg-invert text-invert-fg;
+    }
+
+    .icon-btn {
+        @apply inline-flex size-14 shrink-0 items-center justify-center rounded-full border border-edge bg-bg/80 text-muted backdrop-blur transition-colors duration-300 hover:border-fg hover:text-fg;
     }
 
     .text-link {
-        @apply inline-flex min-h-touch items-center gap-2 text-small font-bold text-fg transition-colors duration-200 hover:text-accent;
+        @apply inline-flex min-h-touch items-center gap-2 font-mono text-label tracking-wide text-muted uppercase transition-colors duration-300 hover:text-fg;
     }
 
     .field {
-        @apply mt-2 w-full rounded-card border border-edge bg-bg px-4 py-3 text-body text-fg transition-colors duration-200 outline-none placeholder:text-muted hover:border-muted focus:border-accent aria-invalid:border-fg;
+        @apply mt-2 block w-full rounded-card border border-edge bg-surface/50 px-4 py-3 text-body text-fg transition-colors duration-300 placeholder:text-dim hover:border-dim focus:border-fg aria-invalid:border-fg;
     }
 
-    /* Typographic cover for projects without a thumbnail. */
-    .cover-grid {
-        background-image:
-            linear-gradient(var(--color-edge) 1px, transparent 1px),
-            linear-gradient(90deg, var(--color-edge) 1px, transparent 1px);
-        background-size: 24px 24px;
+    /* Photos and project images: grayscale, full colour on hover. */
+    .media-mono {
+        @apply grayscale transition-[filter] duration-300;
+    }
+    .group:hover .media-mono,
+    .media-mono:hover {
+        @apply grayscale-0;
     }
 
-    /* Markdown from the CMS (case studies, blog posts). H2s read as case-study steps. */
+    /* Markdown from the CMS (case studies, blog posts, experience notes). H2s read as case-study steps. */
     .prose-site {
         @apply max-w-prose text-body text-muted;
     }
@@ -400,10 +497,10 @@ body:has(.site) {
         @apply mt-0;
     }
     .prose-site h2 {
-        @apply mt-12 border-t border-edge pt-8 font-mono text-label font-medium tracking-label text-muted uppercase;
+        @apply mt-16 border-t border-edge pt-8 text-heading font-black tracking-display text-fg uppercase;
     }
     .prose-site h2 + * {
-        @apply mt-4 text-large text-fg;
+        @apply mt-6 text-large;
     }
     .prose-site h3 {
         @apply mt-8 text-large font-bold text-fg;
@@ -412,10 +509,17 @@ body:has(.site) {
         @apply font-bold text-fg;
     }
     .prose-site a {
-        @apply font-bold text-fg underline decoration-accent decoration-2 underline-offset-4;
+        @apply font-bold text-fg underline decoration-dim decoration-2 underline-offset-4 hover:decoration-fg;
     }
     .prose-site ul {
-        @apply list-disc pl-6 marker:text-accent;
+        @apply list-none pl-0;
+    }
+    .prose-site ul > li {
+        @apply relative pl-6;
+    }
+    .prose-site ul > li::before {
+        @apply absolute top-[0.8em] left-0 h-px w-3 bg-dim;
+        content: '';
     }
     .prose-site ol {
         @apply list-decimal pl-6;
@@ -424,19 +528,19 @@ body:has(.site) {
         @apply mt-2;
     }
     .prose-site blockquote {
-        @apply border-l-2 border-accent pl-4 text-fg;
+        @apply border-l-2 border-fg pl-6 text-large font-bold text-fg;
     }
     .prose-site code {
         @apply rounded-sm bg-surface px-1 font-mono text-small text-fg;
     }
     .prose-site pre {
-        @apply rounded-card border border-edge bg-surface overflow-x-auto p-4;
+        @apply overflow-x-auto rounded-card border border-edge bg-surface p-4;
     }
     .prose-site pre code {
         @apply bg-transparent p-0;
     }
     .prose-site img {
-        @apply rounded-card border border-edge bg-surface w-full;
+        @apply w-full rounded-card border border-edge bg-surface;
     }
     .prose-site table {
         @apply w-full text-small;

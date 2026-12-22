@@ -30,9 +30,9 @@ const same = (a: string | null, b: string) => a?.toLowerCase() === b.toLowerCase
 
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
     return (
-        <div>
-            <p className="section-label">{label}</p>
-            <nav aria-label={`Filter by ${label.toLowerCase()}`} className="mt-3 flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-12 md:gap-gutter">
+            <p className="section-label md:col-span-3 md:pt-4">{label}</p>
+            <nav aria-label={`Filter by ${label.toLowerCase()}`} className="flex flex-wrap gap-3 md:col-span-9">
                 {children}
             </nav>
         </div>
@@ -41,12 +41,7 @@ function FilterRow({ label, children }: { label: string; children: React.ReactNo
 
 function Chip({ active, href, children }: { active: boolean; href: string; children: React.ReactNode }) {
     return (
-        <Link
-            href={href}
-            preserveScroll
-            aria-current={active ? 'true' : undefined}
-            className={active ? 'btn-primary' : 'btn-ghost'}
-        >
+        <Link href={href} preserveScroll aria-current={active ? 'true' : undefined} className="btn-ghost">
             {children}
         </Link>
     );
@@ -57,10 +52,13 @@ export default function ProjectsIndex({ projects, categories, techs, filters }: 
 
     return (
         <PublicLayout>
-            <section aria-labelledby="projects-title" className="container-page pt-section-sm">
-                <SectionHeader as="h1" id="projects-title" label="Work" title="Projects" />
-                <p className="mt-6 max-w-prose text-large text-muted">
-                    Data tools, full-stack sites and team builds — each with a short case study.
+            <section
+                aria-labelledby="projects-title"
+                className="container-page pt-36 pb-section-sm md:pt-40 md:pb-section"
+            >
+                <SectionHeader as="h1" id="projects-title" label="Work — All projects" title={['All', 'Projects.']} />
+                <p className="mt-12 max-w-prose text-large text-muted">
+                    Data tools, full-stack sites and team builds, each with a short case study.
                 </p>
 
                 <div className="mt-12 flex flex-col gap-6 border-t border-edge pt-8">
@@ -90,12 +88,12 @@ export default function ProjectsIndex({ projects, categories, techs, filters }: 
                     </FilterRow>
                 </div>
 
-                <p className="mt-12 text-small text-muted" aria-live="polite">
+                <p className="section-label mt-12 mb-8" aria-live="polite">
                     {projects.length} {projects.length === 1 ? 'project' : 'projects'}
                     {filtered && (
                         <>
                             {' · '}
-                            <Link href="/projects" preserveScroll className="font-bold text-fg underline">
+                            <Link href="/projects" preserveScroll className="text-fg underline underline-offset-4">
                                 Clear filters
                             </Link>
                         </>
@@ -103,10 +101,10 @@ export default function ProjectsIndex({ projects, categories, techs, filters }: 
                 </p>
 
                 {projects.length > 0 ? (
-                    <ProjectGrid projects={projects} animateKey={filterUrl(filters)} heading="h2" />
+                    <ProjectGrid projects={projects} heading="h2" />
                 ) : (
-                    <div className="card mt-8 p-6">
-                        <p className="text-large font-bold">Nothing here yet</p>
+                    <div className="card p-6 md:p-8">
+                        <p className="text-title font-black uppercase">Nothing here yet</p>
                         <p className="mt-2 text-muted">No project matches these filters.</p>
                     </div>
                 )}

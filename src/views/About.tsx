@@ -1,9 +1,9 @@
 'use client';
 
-import { About } from '@/components/About';
-import { Reveal } from '@/components/Reveal';
+import { AboutBody } from '@/components/About';
+import { TimelineEntry } from '@/components/Journey';
 import { SectionHeader } from '@/components/SectionHeader';
-import { Skills } from '@/components/Skills';
+import { SkillGroups } from '@/components/Skills';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import type { ExperienceItem, Skill } from '@/types';
 
@@ -16,42 +16,60 @@ interface Props {
 export default function AboutPage({ experiences, skills }: Props) {
     return (
         <PublicLayout>
-            <div className="pt-section-sm">
-                <About lead />
-            </div>
+            <section
+                aria-labelledby="about-title"
+                className="container-page pt-36 pb-section-sm md:pt-40 md:pb-section"
+            >
+                <SectionHeader
+                    as="h1"
+                    id="about-title"
+                    label="01 — About"
+                    title={['About', 'Me.']}
+                    className="mb-section-sm"
+                />
+                <AboutBody lead />
+            </section>
 
-            <section id="experience" aria-labelledby="experience-title" className="container-page">
-                <SectionHeader id="experience-title" index="02" label="Experience" title="Experience" />
-                <ol className="mt-12 border-b border-edge">
-                    {experiences.map((item) => (
-                        <Reveal
-                            as="li"
-                            key={item.id}
-                            className="grid grid-cols-1 items-start gap-2 border-t border-edge py-6 md:grid-cols-12 md:gap-gutter"
-                        >
-                            <p className="font-mono text-small text-muted md:col-span-3">
-                                {item.period}
-                                {item.is_current && <span className="ml-2 text-accent">· Now</span>}
-                            </p>
-                            <div className="md:col-span-9">
-                                <h3 className="text-large font-bold">{item.role}</h3>
-                                <p className="mt-1 text-small text-muted">
-                                    {item.organization}
-                                    {item.location && ` · ${item.location}`}
-                                </p>
+            <section id="experience" aria-labelledby="experience-title" className="section bg-bg-alt">
+                <div className="container-page">
+                    <SectionHeader
+                        id="experience-title"
+                        label="02 — Experience"
+                        title={['All', 'Experience.']}
+                        className="mb-section-sm"
+                    />
+                    <ol>
+                        {experiences.map((item) => (
+                            <TimelineEntry
+                                key={item.id}
+                                period={item.period}
+                                badge={item.is_current ? <span className="badge-accent">Current</span> : undefined}
+                                title={item.role}
+                                meta={item.location ? `${item.organization} · ${item.location}` : item.organization}
+                            >
                                 {item.description_html && (
                                     <div
-                                        className="prose-site mt-4"
+                                        className="prose-site mt-6"
                                         dangerouslySetInnerHTML={{ __html: item.description_html }}
                                     />
                                 )}
-                            </div>
-                        </Reveal>
-                    ))}
-                </ol>
+                            </TimelineEntry>
+                        ))}
+                    </ol>
+                </div>
             </section>
 
-            <Skills skills={skills} index="03" />
+            <section id="skills" aria-labelledby="skills-title" className="section">
+                <div className="container-page">
+                    <SectionHeader
+                        id="skills-title"
+                        label="03 — Skills"
+                        title={['Skills', '& Tools.']}
+                        className="mb-section-sm"
+                    />
+                    <SkillGroups skills={skills} />
+                </div>
+            </section>
         </PublicLayout>
     );
 }

@@ -1,3 +1,6 @@
+'use client';
+
+import { m } from 'framer-motion';
 import { BarChart3, Server, ShieldCheck, Sparkles, Table } from 'lucide-react';
 import {
     SiFigma,
@@ -12,12 +15,13 @@ import {
     SiRust,
     SiSupabase,
     SiTailwindcss,
+    SiTypescript,
 } from 'react-icons/si';
 
+import { fadeUp, stagger } from '@/lib/motion';
 import type { Skill, SkillCategory } from '@/types';
 
-import { Reveal } from './Reveal';
-import { SectionHeader } from './SectionHeader';
+import { Section } from './Section';
 
 // Also used by the admin's skill forms.
 export const CATEGORIES: { key: SkillCategory; label: string; blurb: string }[] = [
@@ -29,15 +33,16 @@ export const CATEGORIES: { key: SkillCategory; label: string; blurb: string }[] 
 
 const ICONS: [RegExp, React.ElementType][] = [
     [/sql server/i, Server],
-    [/excel/i, Table],
+    [/excel|vba/i, Table],
     [/\br\b|data\.table/i, SiR],
     [/python/i, SiPython],
-    [/cognos|dashboard/i, BarChart3],
+    [/cognos|dashboard|power bi/i, BarChart3],
     [/credit|risk/i, ShieldCheck],
     [/rust/i, SiRust],
     [/laravel/i, SiLaravel],
     [/mysql/i, SiMysql],
     [/supabase/i, SiSupabase],
+    [/typescript/i, SiTypescript],
     [/react/i, SiReact],
     [/next/i, SiNextdotjs],
     [/tailwind/i, SiTailwindcss],
@@ -57,42 +62,55 @@ const GROUPS: { label: string; categories: SkillCategory[] }[] = [
     { label: 'Tools', categories: ['tools'] },
 ];
 
-export function Skills({ skills, index = '04' }: { skills: Skill[]; index?: string }) {
+export function Skills({ skills }: { skills: Skill[] }) {
+    return (
+        <Section section="skills">
+            <SkillGroups skills={skills} />
+        </Section>
+    );
+}
+
+/** Icon cards per group: group name on the left, cards on the right. Also used on /about. */
+export function SkillGroups({ skills }: { skills: Skill[] }) {
     const groups = GROUPS.map((group) => ({
         ...group,
         skills: skills.filter((skill) => group.categories.includes(skill.category)),
     })).filter((group) => group.skills.length > 0);
 
     return (
-        <section id="skills" aria-labelledby="skills-title" className="container-page">
-            <SectionHeader id="skills-title" index={index} label="Skills" title="Skills" />
-
-            <div className="mt-12 grid grid-cols-1 gap-gutter md:grid-cols-3">
-                {groups.map((group) => (
-                    <Reveal key={group.label} className="card p-6">
-                        <h3 className="text-large font-bold">{group.label}</h3>
-                        <ul className="mt-4 flex flex-col">
-                            {group.skills.map((skill) => {
-                                const Icon = skillIcon(skill.name);
-                                return (
-                                    <li
-                                        key={skill.id}
-                                        className="flex min-h-touch items-center gap-4 border-t border-edge py-2"
-                                    >
-                                        <Icon size={20} className="shrink-0 text-muted" aria-hidden />
-                                        <span className="min-w-0">
-                                            <span className="block">{skill.name}</span>
-                                            {skill.note && (
-                                                <span className="block text-small text-muted">{skill.note}</span>
-                                            )}
-                                        </span>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </Reveal>
-                ))}
-            </div>
-        </section>
+        <div className="space-y-16">
+            {groups.map((group) => (
+                <m.div
+                    key={group.label}
+                    variants={stagger}
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={{ once: true, margin: '0px 0px -80px 0px' }}
+                    className="grid grid-cols-1 items-start gap-gutter md:grid-cols-12"
+                >
+                    <h3 className="section-label md:col-span-3">{group.label}</h3>
+                    <ul className="grid grid-cols-2 gap-gutter md:col-span-9 md:grid-cols-3 xl:grid-cols-5">
+                        {group.skills.map((skill) => {
+                            const Icon = skillIcon(skill.name);
+                            return (
+                                <m.li
+                                    key={skill.id}
+                                    variants={fadeUp}
+                                    className="card flex flex-col gap-6 p-6 text-muted transition-colors duration-300 hover:border-fg hover:text-fg"
+                                >
+                                    <Icon size={28} aria-hidden />
+                                    <span>
+                                        <span className="block text-body font-bold text-fg">{skill.name}</span>
+                                        {skill.note && (
+                                            <span className="mt-1 block text-small text-muted">{skill.note}</span>
+                                        )}
+                                    </span>
+                                </m.li>
+                            );
+                        })}
+                    </ul>
+                </m.div>
+            ))}
+        </div>
     );
 }

@@ -12,29 +12,33 @@ import { PostMeta } from './Index';
 export default function BlogShow({ post }: { post: PostDetail }) {
     return (
         <PublicLayout>
-            <article aria-labelledby="post-title" className="container-page pt-section-sm">
-                <Link href="/blog" className="text-link text-muted">
-                    <ArrowLeft size={20} aria-hidden /> All posts
+            <article aria-labelledby="post-title" className="container-page pt-36 pb-section-sm md:pt-40 md:pb-section">
+                <Link href="/blog" className="text-link">
+                    <ArrowLeft size={16} aria-hidden /> All posts
                 </Link>
 
-                <header className="mt-8 max-w-prose">
+                <header className="mt-8">
                     <PostMeta post={post} />
-                    <h1 id="post-title" className="mt-4 text-heading font-extrabold tracking-display">
+                    <h1
+                        id="post-title"
+                        className="mt-6 text-heading font-black tracking-display uppercase md:text-display-sm"
+                    >
                         {post.title}
                     </h1>
-                    {post.excerpt && <p className="mt-6 text-large text-muted">{post.excerpt}</p>}
+                    <div className="rule mt-8" />
+                    {post.excerpt && <p className="mt-12 max-w-prose text-large text-muted">{post.excerpt}</p>}
                 </header>
 
                 {post.cover && (
-                    <div className="card relative mt-12 aspect-card overflow-hidden">
+                    <div className="group relative mt-12 aspect-card overflow-hidden rounded-card border border-edge">
                         <Image
                             src={post.cover.url}
                             alt={post.cover.alt}
                             fill
-                            sizes="(min-width: 1200px) 1072px, 100vw"
+                            sizes="(min-width: 1328px) 1200px, 100vw"
                             preload
                             fetchPriority="high"
-                            className="object-cover"
+                            className="media-mono object-cover"
                         />
                     </div>
                 )}
@@ -43,7 +47,7 @@ export default function BlogShow({ post }: { post: PostDetail }) {
 
                 <div className="mt-section-sm max-w-prose border-t border-edge pt-8">
                     <Link href="/blog" className="btn-ghost">
-                        <ArrowLeft size={20} aria-hidden /> More posts
+                        <ArrowLeft size={16} aria-hidden /> More posts
                     </Link>
                 </div>
             </article>

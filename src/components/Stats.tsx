@@ -4,18 +4,18 @@ import { Reveal } from './Reveal';
 
 export function Stats() {
     return (
-        <section aria-labelledby="stats-title" className="container-page">
-            <h2 id="stats-title" className="sr-only">
-                Highlights in numbers
-            </h2>
-            <ul className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-4">
+        <section aria-label="Key numbers" className="section border-y border-edge bg-bg-alt">
+            <dl className="container-page grid grid-cols-2 gap-x-gutter gap-y-12 xl:grid-cols-4">
                 {stats.map((stat) => (
-                    <Reveal as="li" key={stat.label} className="card p-6">
-                        <p className="font-mono text-heading font-medium text-accent">{stat.value}</p>
-                        <p className="mt-2 text-small text-muted">{stat.label}</p>
+                    <Reveal key={stat.label} className="flex flex-col gap-4 border-t border-edge pt-6">
+                        <dt className="section-label">{stat.label}</dt>
+                        {/* Shown above its label, so every number sits on the same top line. */}
+                        <dd className="order-first text-display-sm font-black tracking-display xl:text-display">
+                            {stat.value}
+                        </dd>
                     </Reveal>
                 ))}
-            </ul>
+            </dl>
         </section>
     );
 }
