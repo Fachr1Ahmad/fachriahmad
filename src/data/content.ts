@@ -1,6 +1,5 @@
 // Public site copy that is not managed in the CMS. Projects, skills, experiences and posts live in
 // the database and are edited in /admin; everything else on the public pages is here.
-// Anything in [BRACKETS] still needs real content.
 
 export const profile = {
     name: 'Fachri Ahmad',
@@ -115,14 +114,6 @@ export const journey: { items: JourneyItem[]; next: { title: string; period: str
             ],
         },
         {
-            role: 'Teaching Assistant',
-            organization: 'Institut Teknologi Sumatera (ITERA)',
-            location: 'Lampung',
-            period: '[PERIOD]',
-            category: 'Academic',
-            points: ['[COURSE NAME AND WHAT YOU DID — e.g. ran lab sessions, graded assignments for N students]'],
-        },
-        {
             role: 'Frontend Developer Intern',
             organization: 'Bappeda Kota Padang Panjang',
             location: 'Padang Panjang',
@@ -137,7 +128,7 @@ export const journey: { items: JourneyItem[]; next: { title: string; period: str
     next: {
         title: 'Next: IT Specialist, BRI',
         period: '2027',
-        text: 'IT Data Management & Analytics, Enterprise Data Management & Analytics Group. [WHAT YOU WILL WORK ON — one sentence]',
+        text: 'IT Data Management & Analytics, Enterprise Data Management & Analytics Group.',
     },
 };
 
