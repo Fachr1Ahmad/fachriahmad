@@ -25,16 +25,16 @@ export const profile = {
 // Home page sections, numbered in page order so every "§ 0X" label stays consistent.
 export const sections = {
     about: { id: 'about', label: 'About', title: ['About', 'Me.'] },
+    work: { id: 'work', label: 'Work', title: ['Selected', 'Work.'] },
     journey: { id: 'journey', label: 'Experience', title: ['My', 'Journey.'] },
     skills: { id: 'skills', label: 'Skills', title: ['Skills', '& Tools.'] },
-    work: { id: 'work', label: 'Work', title: ['Selected', 'Work.'] },
     awards: { id: 'awards', label: 'Awards', title: ['Awards', '& Grants.'] },
     contact: { id: 'contact', label: 'Contact', title: ['Contact', 'Me.'] },
 } as const;
 
 export type SectionKey = keyof typeof sections;
 
-export const sectionOrder: SectionKey[] = ['about', 'journey', 'skills', 'work', 'awards', 'contact'];
+export const sectionOrder: SectionKey[] = ['about', 'work', 'journey', 'skills', 'awards', 'contact'];
 
 export const sectionNumber = (key: SectionKey) => String(sectionOrder.indexOf(key) + 1).padStart(2, '0');
 

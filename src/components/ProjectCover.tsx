@@ -26,13 +26,15 @@ export function ProjectCover({ project, sizes, preload = false }: Props) {
         );
     }
 
-    // Decorative ghost word, drawn as CSS content so it is not read or contrast-checked as text.
+    // Typographic cover. Decorative: the card already names the project.
     return (
-        <div aria-hidden className="grid aspect-card w-full place-items-center overflow-hidden bg-surface px-6">
-            <span
-                data-ghost={project.cover_label ?? project.title.split(' ')[0]}
-                className="ghost-word text-display-sm tracking-display uppercase"
-            />
+        <div
+            aria-hidden
+            className="cover-type flex aspect-card w-full flex-col justify-end overflow-hidden bg-surface p-6 md:p-8"
+        >
+            <span className="text-display-sm font-black tracking-display text-fg uppercase italic">
+                {project.cover_label ?? project.title.split(' ')[0]}
+            </span>
         </div>
     );
 }

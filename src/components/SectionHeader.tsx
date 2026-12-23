@@ -43,7 +43,7 @@ export function HomeSectionHeader({ section }: { section: SectionKey }) {
             id={`${id}-title`}
             label={`${sectionNumber(section)} — ${label}`}
             title={title}
-            className="mb-section-sm"
+            className="mb-12 md:mb-16"
         />
     );
 }

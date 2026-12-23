@@ -31,6 +31,7 @@
     --color-muted: var(--site-muted);
     --color-dim: var(--site-dim);
     --color-ghost: var(--site-ghost);
+    --color-field-edge: var(--site-field-edge);
     --color-hero-name: var(--site-hero-name);
     --color-invert: var(--site-invert);
     --color-invert-fg: var(--site-invert-fg);
@@ -68,8 +69,8 @@
     --spacing-gutter: 24px;
     --spacing-page-sm: 24px;
     --spacing-page: 64px;
-    --spacing-section-sm: 80px;
-    --spacing-section: 128px;
+    --spacing-section-sm: 64px;
+    --spacing-section: 104px;
     --spacing-touch: 44px;
 
     --container-content: 1200px;
@@ -338,8 +339,10 @@
     --site-muted: #a1a1aa;
     /* #71717a is only 4.0:1 on #0d0d0d, below WCAG AA for 12px labels; this is the nearest grey that passes. */
     --site-dim: #7e7e87;
-    --site-ghost: #27272a;
-    --site-hero-name: #18181b;
+    --site-ghost: #35353a;
+    /* Form fields need a 3:1 outline (WCAG 1.4.11); --site-edge is only decorative. */
+    --site-field-edge: #6b6b74;
+    --site-hero-name: #1c1c20;
     --site-invert: #ffffff;
     --site-invert-fg: #0d0d0d;
     --site-grid: rgb(255 255 255 / 0.03);
@@ -354,7 +357,8 @@
     --site-fg: #0d0d0d;
     --site-muted: #484850;
     --site-dim: #64646e;
-    --site-ghost: #d4d4d8;
+    --site-ghost: #c9c9cf;
+    --site-field-edge: #80808a;
     --site-hero-name: #e4e4e7;
     --site-invert: #0d0d0d;
     --site-invert-fg: #ffffff;
@@ -428,7 +432,7 @@ html[data-theme='light']:has(.site) {
 
     /* One title style for every section and page: giant, uppercase, second word ghosted. */
     .section-title {
-        @apply text-display-sm font-black tracking-display uppercase md:text-display;
+        @apply text-display-sm font-black tracking-display text-balance uppercase lg:text-display;
     }
 
     /* The ghost word is drawn as CSS content: it is deliberately low-contrast decoration,
@@ -451,7 +455,15 @@ html[data-theme='light']:has(.site) {
     }
 
     .badge-accent {
-        @apply inline-flex items-center rounded-full border border-accent-edge bg-accent-bg px-3 py-1.5 font-mono text-label tracking-wide text-accent uppercase;
+        @apply inline-flex items-center rounded-full border border-accent-edge bg-accent-bg px-3 py-1.5 font-mono text-label tracking-wide text-accent;
+    }
+
+    /* Desktop menu: the section in view (or the current page) is filled in. */
+    .nav-link {
+        @apply inline-flex min-h-touch items-center rounded-full px-4 text-small font-medium text-muted transition-colors duration-300 hover:text-fg;
+    }
+    .nav-link[aria-current] {
+        @apply bg-invert text-invert-fg;
     }
 
     .btn-primary {
@@ -474,7 +486,19 @@ html[data-theme='light']:has(.site) {
     }
 
     .field {
-        @apply mt-2 block w-full rounded-card border border-edge bg-surface/50 px-4 py-3 text-body text-fg transition-colors duration-300 placeholder:text-dim hover:border-dim focus:border-fg aria-invalid:border-fg;
+        @apply mt-2 block w-full rounded-card border border-field-edge bg-surface/50 px-4 py-3 text-body text-fg transition-colors duration-300 placeholder:text-dim hover:border-muted focus:border-fg aria-invalid:border-fg;
+    }
+
+    /* Cover for projects without a screenshot: ruled like the page background, lit from the top right. */
+    .cover-type {
+        background-image:
+            radial-gradient(circle at 100% 0%, var(--site-ghost), transparent 70%),
+            linear-gradient(var(--site-edge) 1px, transparent 1px),
+            linear-gradient(90deg, var(--site-edge) 1px, transparent 1px);
+        background-size:
+            auto,
+            32px 32px,
+            32px 32px;
     }
 
     /* Photos and project images: grayscale, full colour on hover. */

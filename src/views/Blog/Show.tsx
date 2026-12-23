@@ -21,7 +21,7 @@ export default function BlogShow({ post }: { post: PostDetail }) {
                     <PostMeta post={post} />
                     <h1
                         id="post-title"
-                        className="mt-6 text-heading font-black tracking-display uppercase md:text-display-sm"
+                        className="mt-6 max-w-[20ch] text-heading font-black tracking-display text-balance uppercase md:text-display-sm md:leading-none"
                     >
                         {post.title}
                     </h1>

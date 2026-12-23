@@ -25,18 +25,18 @@ export default function AboutPage({ experiences, skills }: Props) {
                     id="about-title"
                     label="01 — About"
                     title={['About', 'Me.']}
-                    className="mb-section-sm"
+                    className="mb-12 md:mb-16"
                 />
                 <AboutBody lead />
             </section>
 
-            <section id="experience" aria-labelledby="experience-title" className="section bg-bg-alt">
+            <section id="experience" aria-labelledby="experience-title" className="section bg-bg-alt [--tone:var(--color-bg-alt)]">
                 <div className="container-page">
                     <SectionHeader
                         id="experience-title"
                         label="02 — Experience"
                         title={['All', 'Experience.']}
-                        className="mb-section-sm"
+                        className="mb-12 md:mb-16"
                     />
                     <ol>
                         {experiences.map((item) => (
@@ -65,7 +65,7 @@ export default function AboutPage({ experiences, skills }: Props) {
                         id="skills-title"
                         label="03 — Skills"
                         title={['Skills', '& Tools.']}
-                        className="mb-section-sm"
+                        className="mb-12 md:mb-16"
                     />
                     <SkillGroups skills={skills} />
                 </div>

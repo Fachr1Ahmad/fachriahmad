@@ -64,7 +64,7 @@ const GROUPS: { label: string; categories: SkillCategory[] }[] = [
 
 export function Skills({ skills }: { skills: Skill[] }) {
     return (
-        <Section section="skills">
+        <Section section="skills" tone="alt">
             <SkillGroups skills={skills} />
         </Section>
     );
@@ -78,7 +78,7 @@ export function SkillGroups({ skills }: { skills: Skill[] }) {
     })).filter((group) => group.skills.length > 0);
 
     return (
-        <div className="space-y-16">
+        <div className="space-y-12">
             {groups.map((group) => (
                 <m.div
                     key={group.label}
@@ -89,20 +89,20 @@ export function SkillGroups({ skills }: { skills: Skill[] }) {
                     className="grid grid-cols-1 items-start gap-gutter md:grid-cols-12"
                 >
                     <h3 className="section-label md:col-span-3">{group.label}</h3>
-                    <ul className="grid grid-cols-2 gap-gutter md:col-span-9 md:grid-cols-3 xl:grid-cols-5">
+                    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:col-span-9 xl:grid-cols-3">
                         {group.skills.map((skill) => {
                             const Icon = skillIcon(skill.name);
                             return (
                                 <m.li
                                     key={skill.id}
                                     variants={fadeUp}
-                                    className="card flex flex-col gap-6 p-6 text-muted transition-colors duration-300 hover:border-fg hover:text-fg"
+                                    className="card flex items-center gap-4 px-5 py-4 text-muted transition-colors duration-300 hover:border-fg hover:text-fg"
                                 >
-                                    <Icon size={28} aria-hidden />
+                                    <Icon size={24} aria-hidden className="shrink-0" />
                                     <span>
                                         <span className="block text-body font-bold text-fg">{skill.name}</span>
                                         {skill.note && (
-                                            <span className="mt-1 block text-small text-muted">{skill.note}</span>
+                                            <span className="block text-small text-muted">{skill.note}</span>
                                         )}
                                     </span>
                                 </m.li>

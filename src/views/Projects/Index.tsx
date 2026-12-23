@@ -1,5 +1,7 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
+
 import { ProjectGrid } from '@/components/Projects';
 import { SectionHeader } from '@/components/SectionHeader';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -76,16 +78,29 @@ export default function ProjectsIndex({ projects, categories, techs, filters }: 
                             </Chip>
                         ))}
                     </FilterRow>
-                    <FilterRow label="Tech stack">
-                        <Chip active={!filters.tech} href={filterUrl({ ...filters, tech: null })}>
-                            Any
-                        </Chip>
-                        {techs.map((tech) => (
-                            <Chip key={tech} active={same(filters.tech, tech)} href={filterUrl({ ...filters, tech })}>
-                                {tech}
-                            </Chip>
-                        ))}
-                    </FilterRow>
+                    {/* Closed by default: the full tech list would push the projects off the first screen. */}
+                    <details open={Boolean(filters.tech)} className="group/tech">
+                        <summary className="text-link cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                            Filter by tech stack
+                            <ChevronDown
+                                size={16}
+                                aria-hidden
+                                className="transition-transform duration-300 group-open/tech:rotate-180 motion-reduce:transition-none"
+                            />
+                        </summary>
+                        <div className="mt-4">
+                            <FilterRow label="Tech stack">
+                                <Chip active={!filters.tech} href={filterUrl({ ...filters, tech: null })}>
+                                    Any
+                                </Chip>
+                                {techs.map((tech) => (
+                                    <Chip key={tech} active={same(filters.tech, tech)} href={filterUrl({ ...filters, tech })}>
+                                        {tech}
+                                    </Chip>
+                                ))}
+                            </FilterRow>
+                        </div>
+                    </details>
                 </div>
 
                 <p className="section-label mt-12 mb-8" aria-live="polite">

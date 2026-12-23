@@ -22,8 +22,8 @@ export function AboutBody({ lead = false }: { lead?: boolean }) {
     const { photo } = about;
     const Wrap = lead ? 'div' : Reveal;
     return (
-        <div className="grid grid-cols-1 items-start gap-gutter md:grid-cols-12">
-            <Wrap className="md:col-span-5">
+        <div className="grid grid-cols-1 items-start gap-10 md:gap-gutter lg:grid-cols-12">
+            <Wrap className="w-full max-w-[486px] lg:col-span-5">
                 <figure className="group relative overflow-hidden rounded-card border border-edge">
                     <Image
                         src={photo.src}
@@ -42,7 +42,7 @@ export function AboutBody({ lead = false }: { lead?: boolean }) {
                 </figure>
             </Wrap>
 
-            <Wrap className="md:col-span-7 md:pl-12">
+            <Wrap className="lg:col-span-7 lg:pl-12">
                 <div className="space-y-6 text-large text-muted">
                     {about.bio.map((paragraph) => (
                         <p key={paragraph}>

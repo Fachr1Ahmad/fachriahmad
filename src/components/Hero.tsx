@@ -17,7 +17,7 @@ export function Hero() {
             <Backdrop />
 
             <m.div
-                className="container-page relative flex min-h-svh flex-col items-center pt-28 pb-8 text-center"
+                className="container-page relative flex min-h-svh flex-col items-center pt-28 pb-8 text-center lg:pt-36"
                 variants={stagger}
                 initial="hidden"
                 animate="show"
@@ -30,13 +30,13 @@ export function Hero() {
                         {profile.name}
                         <span className="sr-only"> — {profile.role}</span>
                     </h1>
-                    <div className="group h-[290px] w-[200px] overflow-hidden rounded-full border border-edge-strong bg-surface md:h-[340px] md:w-[236px]">
+                    <div className="group h-[232px] w-[160px] overflow-hidden rounded-full border border-edge-strong bg-surface md:h-[340px] md:w-[236px]">
                         <Image
                             src={photo.src}
                             width={photo.width}
                             height={photo.height}
                             alt={photo.alt}
-                            sizes="(min-width: 768px) 236px, 200px"
+                            sizes="(min-width: 768px) 236px, 160px"
                             preload
                             fetchPriority="high"
                             className="media-mono size-full object-cover"
@@ -44,7 +44,7 @@ export function Hero() {
                     </div>
                 </m.div>
 
-                <m.ul variants={rise} aria-label="Highlights" className="mt-8 flex flex-wrap justify-center gap-3">
+                <m.ul variants={rise} aria-label="Highlights" className="mt-8 flex flex-wrap justify-center gap-2 md:gap-3">
                     {profile.badges.map((badge) => (
                         <li key={badge} className="tag">
                             {badge}
@@ -56,8 +56,8 @@ export function Hero() {
                     {profile.summary}
                 </m.p>
 
-                <m.div variants={rise} className="mt-8 flex flex-col items-center gap-4 md:flex-row md:gap-3">
-                    <a href={`#${sections.work.id}`} className="btn-primary group/cta">
+                <m.div variants={rise} className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    <a href={`#${sections.work.id}`} className="btn-primary group/cta px-6 sm:px-8">
                         See projects
                         <ArrowRight
                             size={18}
@@ -95,7 +95,7 @@ export function Hero() {
                 <m.a
                     variants={rise}
                     href={`#${sections.about.id}`}
-                    className="mt-auto flex min-h-touch flex-col items-center gap-4 pt-10 font-mono text-label tracking-label text-dim uppercase transition-colors duration-300 hover:text-fg"
+                    className="mt-auto hidden min-h-touch flex-col md:flex items-center gap-4 pt-10 font-mono text-label tracking-label text-dim uppercase transition-colors duration-300 hover:text-fg"
                 >
                     Scroll to explore
                     <span aria-hidden className="h-12 w-px bg-edge-strong" />

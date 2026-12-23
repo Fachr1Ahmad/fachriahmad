@@ -102,11 +102,13 @@ export default function ProjectsShow({ project, next }: Props) {
                     </m.dl>
                 </m.header>
 
-                <div className="container-page mt-16">
-                    <div className="group overflow-hidden rounded-card border border-edge">
-                        <ProjectCover project={project} sizes="(min-width: 1328px) 1200px, 100vw" preload />
+                {project.thumbnail && (
+                    <div className="container-page mt-16">
+                        <div className="group overflow-hidden rounded-card border border-edge">
+                            <ProjectCover project={project} sizes="(min-width: 1328px) 1200px, 100vw" preload />
+                        </div>
                     </div>
-                </div>
+                )}
 
                 <div className="container-page">
                     <div className="prose-site mt-section-sm" dangerouslySetInnerHTML={{ __html: project.body_html }} />
@@ -143,7 +145,7 @@ export default function ProjectsShow({ project, next }: Props) {
                         >
                             <Link href={`/projects/${next.slug}`} className="group flex flex-col gap-4">
                                 <span className="section-label">Next project</span>
-                                <span className="flex items-center justify-between gap-6 text-heading font-black tracking-display uppercase">
+                                <span className="flex items-center justify-between gap-6 text-title font-black tracking-tight text-balance uppercase md:text-heading">
                                     {next.title}
                                     <ArrowRight
                                         size={32}

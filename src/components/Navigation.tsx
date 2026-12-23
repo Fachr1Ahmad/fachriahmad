@@ -5,7 +5,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
-import { navLinks, profile } from '@/data/content';
+import { navLinks, profile, sectionOrder, sections } from '@/data/content';
 import { Link } from '@/lib/inertia';
 import { duration, fadeUp, stagger } from '@/lib/motion';
 import { useTheme } from '@/lib/theme';
@@ -15,6 +15,7 @@ export function Navigation() {
     const { theme, toggle } = useTheme();
     const menuButton = useRef<HTMLButtonElement>(null);
     const pathname = usePathname();
+    const current = useCurrentLink(pathname);
 
     // Close the menu after any navigation.
     useEffect(() => setOpen(false), [pathname]);
@@ -34,6 +35,19 @@ export function Navigation() {
                     >
                         F.A<span className="sr-only"> — {profile.name}, home</span>
                     </Link>
+                    <ul className="hidden items-center rounded-full border border-edge bg-bg/90 p-1.5 backdrop-blur lg:flex">
+                        {navLinks.map((link) => (
+                            <li key={link.href}>
+                                <Link
+                                    href={link.href}
+                                    aria-current={current === link.href ? 'true' : undefined}
+                                    className="nav-link"
+                                >
+                                    {link.label}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
                     <div className="flex items-center gap-3">
                         <button
                             type="button"
@@ -50,7 +64,7 @@ export function Navigation() {
                             aria-label="Open menu"
                             aria-expanded={open}
                             aria-controls="site-menu"
-                            className="inline-flex size-14 items-center justify-center rounded-full bg-invert text-invert-fg transition-transform duration-300 hover:scale-105 motion-reduce:hover:scale-100"
+                            className="inline-flex size-14 items-center justify-center rounded-full bg-invert text-invert-fg transition-transform duration-300 hover:scale-105 motion-reduce:hover:scale-100 lg:hidden"
                         >
                             <Menu size={22} aria-hidden />
                         </button>
@@ -60,6 +74,36 @@ export function Navigation() {
             <AnimatePresence>{open && <MenuOverlay onClose={close} />}</AnimatePresence>
         </>
     );
+}
+
+/** The menu link to highlight: the section in view on the home page, otherwise the page's own link. */
+function useCurrentLink(pathname: string) {
+    const [section, setSection] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (pathname !== '/') return;
+        // A thin band 40% down the screen: whichever section crosses it is the one being read.
+        const observer = new IntersectionObserver(
+            (entries) => {
+                for (const { isIntersecting, target } of entries) {
+                    if (isIntersecting) setSection(target.id);
+                    else setSection((shown) => (shown === target.id ? null : shown));
+                }
+            },
+            { rootMargin: '-40% 0px -59% 0px' },
+        );
+        for (const key of sectionOrder) {
+            const element = document.getElementById(sections[key].id);
+            if (element) observer.observe(element);
+        }
+        return () => observer.disconnect();
+    }, [pathname]);
+
+    if (pathname === '/') return section && `/#${section}`;
+    if (pathname.startsWith('/projects')) return `/#${sections.work.id}`;
+    if (pathname.startsWith('/about')) return `/#${sections.about.id}`;
+    if (pathname.startsWith('/blog')) return '/blog';
+    return null;
 }
 
 function MenuOverlay({ onClose }: { onClose: () => void }) {
@@ -116,13 +160,13 @@ function MenuOverlay({ onClose }: { onClose: () => void }) {
                     </button>
                 </div>
 
-                <m.ul className="mt-section-sm flex flex-col" variants={stagger} initial="hidden" animate="show">
+                <m.ul className="mt-8 flex flex-col" variants={stagger} initial="hidden" animate="show">
                     {navLinks.map((link) => (
                         <m.li key={link.href} variants={fadeUp} className="border-b border-edge">
                             <Link
                                 href={link.href}
                                 onClick={onClose}
-                                className="flex items-baseline gap-6 py-4 text-heading font-black tracking-display text-muted uppercase transition-colors duration-300 hover:text-fg md:text-display-sm"
+                                className="flex items-baseline gap-6 py-4 text-title font-black tracking-tight text-muted uppercase transition-colors duration-300 hover:text-fg md:text-heading"
                             >
                                 <span className="w-6 font-mono text-label font-normal tracking-label text-dim">
                                     {link.number ?? '—'}

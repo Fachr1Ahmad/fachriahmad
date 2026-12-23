@@ -14,7 +14,7 @@ type Props = {
 export function Section({ section, tone = 'base', children }: Props) {
     const { id } = sections[section];
     return (
-        <section id={id} aria-labelledby={`${id}-title`} className={`section ${tone === 'alt' ? 'bg-bg-alt' : ''}`}>
+        <section id={id} aria-labelledby={`${id}-title`} className={`section ${tone === 'alt' ? 'bg-bg-alt [--tone:var(--color-bg-alt)]' : ''}`}>
             <div className="container-page">
                 <HomeSectionHeader section={section} />
                 {children}

@@ -21,8 +21,8 @@ type Field = 'name' | 'email' | 'body';
 export function Contact() {
     return (
         <Section section="contact" tone="alt">
-            <div className="grid grid-cols-1 items-start gap-gutter md:grid-cols-12">
-                <Reveal className="md:col-span-5">
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-gutter">
+                <Reveal className="lg:col-span-5">
                     <p className="text-large text-muted">{contactIntro}</p>
                     <ul className="mt-10 space-y-3">
                         {cards.map(({ label, handle, href, Icon, external }) => (
@@ -54,7 +54,7 @@ export function Contact() {
                     </ul>
                 </Reveal>
 
-                <Reveal className="md:col-span-7 md:pl-12">
+                <Reveal className="lg:col-span-7 lg:pl-12">
                     <ContactForm />
                 </Reveal>
             </div>

@@ -31,7 +31,7 @@ export function ProjectCard({ project, heading: Heading = 'h3', wide = false }: 
                     <span className="tag">{project.category}</span>
                     {project.year}
                 </p>
-                <Heading className="mt-6 text-title font-black tracking-tight uppercase">
+                <Heading className="mt-6 text-title font-black tracking-tight text-balance uppercase">
                     <Link
                         href={`/projects/${project.slug}`}
                         className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-fg"
